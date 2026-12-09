@@ -235,6 +235,14 @@ See [Manus Integration](./manus.md) for the full walkthrough, including the dire
 
 ---
 
+## Replit
+
+Add Publora to Replit Agent with the install link, or from **Settings → Integrations → Your integrations → Add custom → Add personal MCP server** with the URL `https://mcp.publora.com/mcp`. Click **Test & save**, then **Authorize Publora** and sign in; no API key needed. Agent chat needs a paid Replit plan.
+
+See [Replit Integration](./replit.md) for the full walkthrough and the **Add to Replit** button.
+
+---
+
 ## OpenClaw / mcporter CLI
 
 [mcporter](https://github.com/openclaw/mcporter) is a CLI tool for connecting MCP servers to OpenClaw and other agents.
