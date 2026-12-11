@@ -2,6 +2,12 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## Unreleased — Instagram Trial Reels
+
+- **Affected surface** — Personal REST `create-post` and `update-post`, and MCP `create_post` and `update_post`.
+- **Change** — Set `platformSettings.instagram.trialGraduationStrategy` for a single-video Trial Reel. Use `MANUAL` to share it with followers in Instagram or `SS_PERFORMANCE` to let Instagram decide based on performance. [Trial Reels](platforms/instagram.md#trial-reels)
+- **Migration** — Existing clients can omit the optional field. MCP clients that cache the tool schema need to refresh it before sending the field.
+
 ## 2026-11-19
 
 ### MCP editor handoff for agents without upload egress

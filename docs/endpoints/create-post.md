@@ -152,7 +152,7 @@ Nested reference objects are checked to their leaves — `youtube.playlist` and
 | Platform | Accepted keys |
 |----------|---------------|
 | `tiktok` | `viewerSetting`, `allowComments`, `allowDuet`, `allowStitch`, `autoAddMusic`, `commercialContent`, `brandOrganic`, `brandedContent`, `aiGenerated` |
-| `instagram` | `videoType`, `shareToFeed`, `coverUrl` (alias `cover_url`), `aiGenerated` |
+| `instagram` | `videoType`, `shareToFeed`, `coverUrl` (alias `cover_url`), `trialGraduationStrategy`, `aiGenerated` |
 | `youtube` | `privacy`, `title`, `tags`, `madeForKids`, `aiGenerated`, `categoryId`, `playlist.{id,platformId}`, `thumbnail.{mediaId,id,url,path}` |
 | `threads` | `replyControl` |
 | `twitter` | `replyTo`, `quoteTweet`, `aiGenerated` |
@@ -308,6 +308,8 @@ When creating via the API, these defaults are applied automatically. If you prov
 > **YouTube** also accepts `tags`, `categoryId`, `madeForKids`, `aiGenerated`, and a `playlist` object (`{ id, platformId }`) in addition to `privacy`/`title`. A `playlist` can be set directly on `create-post`. Nested objects are validated to their leaves: `playlist` accepts only `id`/`platformId` and `thumbnail` only `mediaId`/`id`/`url`/`path` — any other nested key (e.g. `youtube.thumbnail.mediaID`) returns `400` / `PLATFORM_SETTING_UNKNOWN` rather than silently clearing the value. A custom `thumbnail` **cannot** be set on `create-post` — the thumbnail upload requires a `postGroupId`, so create the post first and set the thumbnail via `update-post`. See [YouTube → Platform-Specific Settings](../platforms/youtube.md#platform-specific-settings) for the full field reference.
 
 > **Instagram** also accepts `coverUrl` (alias: `cover_url`) — a custom cover image for Reels. Provide a **publicly accessible http(s) URL to a JPEG image** (Instagram fetches it server-side at publish time), or [upload a cover file](upload-instagram-cover.md) (JPEG/PNG/WebP up to 8 MB) and use the URL it returns. Non-JPEG or non-http(s) URLs are rejected with `400`. An empty string clears the custom cover. Ignored for Stories and image posts. See [Instagram → Platform-Specific Settings](../platforms/instagram.md#platform-specific-settings).
+
+> To create an Instagram Trial Reel, set `platformSettings.instagram.trialGraduationStrategy` to `MANUAL` or `SS_PERFORMANCE`. Scheduling requires a single video and `videoType: "REELS"` (the default). See [Trial Reels](../platforms/instagram.md#trial-reels) for an example.
 
 > **AI-generated content** — `instagram`, `tiktok`, `youtube` and `twitter` accept `aiGenerated` (boolean, default `false`) to self-disclose realistic AI-generated or AI-altered media. See [AI-Generated Content Disclosure](#ai-generated-content-disclosure).
 

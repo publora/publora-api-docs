@@ -165,6 +165,8 @@ Create and schedule a post to one or more platforms.
 > For LinkedIn repost settings, `CONNECTIONS` is personal-profile-only. A company-page repost must use `PUBLIC` or scheduling returns `400`.
 > YouTube custom thumbnails are **not** settable here (they need the separate multipart thumbnail endpoint, which MCP does not expose).
 
+For Instagram Trial Reels, set `instagram.trialGraduationStrategy` to `MANUAL` or `SS_PERFORMANCE` in `platformSettings` for a single video. For an ordinary Reel, omit the field on create. Use `""` or `null` with `update_post` to clear a saved strategy before publishing starts. [Trial Reels](../platforms/instagram.md#trial-reels)
+
 `tiktok.autoAddMusic` is an optional strict boolean for photo Direct Post only.
 Set `true` to let TikTok automatically choose music; Publora cannot select or
 preview a specific track. Explicit `false` is preserved; omission preserves

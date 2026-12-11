@@ -110,8 +110,31 @@ Instagram supports a `platformSettings` object to control video behavior and AI-
 |---------|--------|---------|-------------|
 | `videoType` | `"REELS"`, `"STORIES"` | `"REELS"` | Determines how videos are published |
 | `coverUrl` | http(s) URL string | — | Custom cover image for Reels (alias: `cover_url`). Must resolve to a **JPEG image**. Two ways to set it: (1) [upload a file](../endpoints/upload-instagram-cover.md) (JPEG/PNG/WebP, up to 8 MB — Publora hosts it and converts to JPEG) and use the returned URL, or (2) pass your own **publicly accessible** JPEG URL, which Instagram fetches server-side when the Reel is created. When set, it takes precedence over frame-based cover selection (`videoTimestamp`). Send an empty string to clear. Non-JPEG or non-http(s) URLs are rejected with `400`. Settable on both `create-post` and `update-post`. Ignored for Stories and images. |
+| `trialGraduationStrategy` | `MANUAL`, `SS_PERFORMANCE`, `""`, `null` | — | Publish one video as a Trial Reel. Empty string or null clears the choice. [Trial Reels](#trial-reels) |
 | `aiGenerated` | boolean | `false` | Self-disclose realistic AI-generated or AI-altered video, audio or images; Instagram shows its "AI info" label (`is_ai_generated`). Sent on the container that is published — a single image or video, a Reel, a Story, or the carousel parent (never carousel children). Instagram cannot add or remove the label after publishing, so `update-post` refuses a change with `409 POST_PUBLISH_IN_PROGRESS` once publishing has started. REST also accepts `"true"`/`"false"` strings; MCP accepts booleans only. Settable on both `create-post` and `update-post`. See [AI-Generated Content Disclosure](../endpoints/create-post.md#ai-generated-content-disclosure). |
 | `videoTimestamp` | number (milliseconds) | — | Dashboard-only top-level field for frame selection; it is not accepted by the REST create/update contract. Sending `thumbOffset` under `platformSettings.instagram` returns `400 PLATFORM_SETTING_UNKNOWN`. API callers should use `coverUrl`. |
+
+### Trial Reels
+
+Set `platformSettings.instagram.trialGraduationStrategy` in Personal REST `create-post` or MCP `create_post` to show a Reel to non-followers first. Choose `MANUAL` to share it with followers yourself in the Instagram app, or `SS_PERFORMANCE` to let Instagram share it with followers if the trial performs well. Instagram determines eligibility and reports any eligibility failure at publish time.
+
+```json
+{
+  "platforms": ["instagram-YOUR_CONNECTION_ID"],
+  "content": "Testing a new video format",
+  "mediaUrls": ["https://cdn.example.com/reel.mp4"],
+  "publishNow": true,
+  "platformSettings": {
+    "instagram": {
+      "trialGraduationStrategy": "MANUAL"
+    }
+  }
+}
+```
+
+Trial Reels require exactly one video. `videoType` defaults to `REELS`. You can also create a draft, attach the video, and then schedule it. `shareToFeed` is a separate setting for feed placement.
+
+Use `update-post` or MCP `update_post` to set or change the strategy before publishing starts. Send `""` or `null` to clear it. You can also remove a saved Trial Reel mode in the dashboard’s Instagram settings. `get-post` and MCP `get_post` return the requested strategy in `platformSettings`. Check the Instagram app for the Reel's actual trial or graduation status.
 
 ## Examples
 

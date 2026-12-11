@@ -60,6 +60,8 @@ Every field is a **patch**: omit it and the stored value is left unchanged.
 > `autoAddMusic` clears that preference automatically; explicit `true` still fails
 > validation with non-photo media.
 
+> To change how an Instagram Trial Reel graduates, set `instagram.trialGraduationStrategy` to `MANUAL` or `SS_PERFORMANCE` inside `platformSettings`. Send `""` or `null` to clear it. Omission preserves the saved mode. A mode change returns `409 POST_PUBLISH_IN_PROGRESS` while any target in the group is publishing or retains a reference for retry, following the [group editing rules](#editing-content-and-targets). A published or failed post returns `400 POST_NOT_EDITABLE`. [Trial Reels](../platforms/instagram.md#trial-reels)
+
 > **AI-generated content disclosure (partial update):** set `instagram.aiGenerated`,
 > `tiktok.aiGenerated`, `youtube.aiGenerated` or `twitter.aiGenerated` to `true` or `false`;
 > an omitted field keeps its stored value. Instagram fixes its "AI info" label when the

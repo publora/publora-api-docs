@@ -2359,6 +2359,12 @@ components:
             shareToFeed:
               type: boolean
               description: "For Reels, false prevents sharing the Reel to the main feed"
+            trialGraduationStrategy:
+              type: string
+              nullable: true
+              enum: [MANUAL, SS_PERFORMANCE, "", null]
+              example: MANUAL
+              description: "Scheduling a Trial Reel requires exactly one video and an effective videoType of REELS. MANUAL lets the creator share it with followers in the Instagram app. SS_PERFORMANCE lets Instagram share it based on performance. Empty string or null removes the strategy. Changing it while publishing is in progress or a container is retained for retry returns 409 POST_PUBLISH_IN_PROGRESS. Published or failed posts return 400 POST_NOT_EDITABLE."
             aiGenerated:
               type: boolean
               default: false
