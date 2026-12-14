@@ -2,6 +2,12 @@
 
 Control Publora directly from AI assistants like Claude Code, Claude Desktop, Cursor, and any MCP-compatible client. No coding required -- just describe what you want in plain English.
 
+## Choose your connection
+
+To publish to one account at a time in your personal workspace, use [Instagram MCP](https://docs.publora.com/mcp/instagram) for photos, Reels, Stories and insights or [TikTok MCP](https://docs.publora.com/mcp/tiktok) for videos and photo posts. Follow the [client setup guide](https://docs.publora.com/mcp/client-setup#choose-your-client) to add the full URL as a custom server.
+
+Each connection shows only its network's tools and results. The same Publora credential can still access your other channels through the general server or API. For cross-posting, Agency work or managing existing posts directly in chat, use the general server described below.
+
 ## Overview
 
 [Model Context Protocol (MCP)](https://modelcontextprotocol.io) is an open standard that lets AI assistants connect to external tools and services. Publora provides a remote MCP server at `mcp.publora.com` -- one-time setup, then just talk to your AI.
@@ -51,7 +57,7 @@ Add Publora to your MCP configuration:
 
 ### 3. Restart Your Client
 
-After restarting, your client lists 20 personal tools + 52 Company tools (72 total). Personal tools are included on every plan, with individual features subject to plan limits; Company tools require the appropriate Company account and role; client workspace publishing requires Agency access. Try asking:
+After restarting, your client lists personal and Company tools. Personal tools are included on every plan, with individual features subject to plan limits; Company tools require the appropriate Company account and role; client workspace publishing requires Agency access. Try asking:
 
 > "List my connected social media accounts"
 
@@ -133,9 +139,9 @@ MCP servers don't conflict -- Claude loads all servers and merges their tools. E
 
 ---
 
-## Available Tools (72 total)
+## Available Tools
 
-Publora exposes 20 personal tools + 52 Company tools (72 total). The tables below list the personal tools. The [52 `company_*` tools](../mcp/tools-reference.md#company-tools-52) cover Agency client work and permitted Company account administration; the [Agency quickstart](agency-quickstart.md) shows the client post flow. Access follows the current account type and role.
+Publora exposes personal and Company tools. The tables below list the personal tools. The [52 `company_*` tools](../mcp/tools-reference.md#company-tools-52) cover Agency client work and permitted Company account administration; the [Agency quickstart](agency-quickstart.md) shows the client post flow. Access follows the current account type and role.
 
 ### Posts
 
@@ -355,7 +361,7 @@ MCP uses sessions for stateful connections. If you see "Invalid or missing sessi
 | **Interface** | Natural language via AI | HTTP requests |
 | **Best for** | Interactive exploration, quick tasks | Programmatic integration, automation |
 | **Setup** | One-time config | Per-request auth |
-| **Tools** | 20 personal tools + 52 Company tools (72 total; Company account and role required; Agency access for client publishing) | Full API access |
+| **Tools** | Personal and Company tools (access depends on your account and role) | Full API access |
 | **Rate limits** | Same as REST API | Same |
 
 Use MCP for conversational workflows. Use REST API for production integrations.

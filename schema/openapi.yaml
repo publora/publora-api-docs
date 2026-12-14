@@ -3125,8 +3125,8 @@ components:
           type: string
           format: date-time
           description: |
-            `SCHEDULED_TIME_IN_PAST` only. Current server time (UTC) when the
-            request was rejected — compare against your clock to diagnose skew.
+            Current server time in UTC for `SCHEDULED_TIME_IN_PAST` and
+            `FUTURE_SCHEDULE_REQUIRED`. Use it to choose a later scheduled time.
           example: "2026-03-01T14:02:11.412Z"
 
     MediaUrlRateLimitError:
@@ -4587,19 +4587,32 @@ paths:
                   type: string
                   format: date-time
                   description: |
-                    ISO 8601 UTC datetime for scheduling. Omit for draft.
-
-                    If the time is in the past, it is clamped to the current server
-                    time and a `SCHEDULED_TIME_COERCED` warning is returned — the
-                    post is still created. Read the `scheduledTime` in the response
-                    for the time actually stored.
-
-                    Times less than 5 minutes in the past are always tolerated this
-                    way. Strict rejection for a time 5 or more minutes in the past
-                    is scheduled to begin on **2026-08-25**, unless production
-                    configuration overrides that date. Before strict mode it is
-                    clamped with a warning. Send a future time to avoid both.
+                    ISO 8601 UTC datetime for scheduling. Omit for a draft or
+                    with publishNow. By default a time up to five seconds ahead
+                    can start immediate delivery. A past time is adjusted to the
+                    server clock with a SCHEDULED_TIME_COERCED warning unless
+                    strict mode rejects a time at least five minutes in the past
+                    with SCHEDULED_TIME_IN_PAST.
                   example: "2027-03-01T14:00:00.000Z"
+                requireFutureSchedule:
+                  type: boolean
+                  default: false
+                  description: |
+                    For real destinations, require a scheduledTime more than five
+                    seconds ahead of server time at validation and again before
+                    saving, after media transfer. A draft or immediate delivery
+                    fails with HTTP 400 FUTURE_SCHEDULE_REQUIRED and serverTime.
+                    Regular timestamp and publishNow validation applies first.
+                    Replaying a completed request with the same Idempotency-Key
+                    and identical body returns the original result.
+                expectedMediaType:
+                  type: string
+                  enum: [image, video]
+                  description: |
+                    Requires mediaUrls. For real destinations, every downloaded
+                    file must match the specified type, including on drafts.
+                    A mismatch returns HTTP 400 with an error message before
+                    saving the post. Omit to skip this extra check.
                 publishNow:
                   type: boolean
                   default: false
@@ -4673,6 +4686,16 @@ paths:
                   value: { "error": "Content is required" }
                 invalidTime:
                   value: { "error": "Invalid scheduled time format" }
+                futureScheduleRequired:
+                  summary: "Too little time remains after media transfer"
+                  value:
+                    error: "Choose a future time allowing more than five seconds and enough time to transfer media."
+                    code: FUTURE_SCHEDULE_REQUIRED
+                    serverTime: "2027-03-01T13:59:57.000Z"
+                unexpectedMediaType:
+                  summary: "A downloaded file did not match expectedMediaType"
+                  value:
+                    error: "Expected video media. Check the files and requested format."
                 pastTime:
                   summary: "scheduledTime 5+ minutes in the past (strict mode)"
                   value:

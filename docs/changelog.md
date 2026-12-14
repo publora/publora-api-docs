@@ -2,6 +2,14 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## Unreleased
+
+### Instagram and TikTok MCP connections and optional post checks
+
+- **Affected surface** — [MCP client setup](https://docs.publora.com/mcp/client-setup) and [POST /create-post](https://docs.publora.com/endpoints/create-post).
+- **Change** — [Instagram](https://docs.publora.com/mcp/instagram) and [TikTok](https://docs.publora.com/mcp/tiktok) each have a personal server URL with network-specific tools. OAuth permissions remain the same. The REST API accepts `requireFutureSchedule` and `expectedMediaType` on creation.
+- **Migration** — No changes required. Clients opting into future-only scheduling should handle HTTP 400 `FUTURE_SCHEDULE_REQUIRED` and read `serverTime`. A media type mismatch returns HTTP 400 with an `error` message.
+
 ## 2026-11-19
 
 ### MCP editor handoff for agents without upload egress
