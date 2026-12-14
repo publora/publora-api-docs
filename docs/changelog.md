@@ -2,7 +2,7 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
-## Unreleased
+## 2026-12-14
 
 ### Instagram and TikTok MCP connections and optional post checks
 
