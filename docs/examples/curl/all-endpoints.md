@@ -27,19 +27,21 @@ The response contains `success`, `postGroupId`, and `scheduledTime` (`null` for 
 
 ## 2. One-shot schedule
 
-`scheduledTime` must be a future ISO 8601 timestamp. This runnable example schedules five minutes ahead:
+`scheduledTime` must be a future ISO 8601 timestamp. This example requires a future schedule. Set the time and key once per new post.
 
 ```bash
-FUTURE_TIME=$(date -u -v+5M +%Y-%m-%dT%H:%M:%S.000Z 2>/dev/null || date -u -d '+5 minutes' +%Y-%m-%dT%H:%M:%S.000Z)
-
+SCHEDULE_KEY=$(uuidgen) &&
+FUTURE_TIME=$(date -u -v+5M +%Y-%m-%dT%H:%M:%S.000Z 2>/dev/null || date -u -d '+5 minutes' +%Y-%m-%dT%H:%M:%S.000Z) &&
 curl -sS -X POST "$PUBLORA_BASE_URL/create-post" \
   -H "x-publora-key: $PUBLORA_API_KEY" \
   -H "Content-Type: application/json" \
-  -H "Idempotency-Key: schedule-$(date +%s)" \
-  -d "{\"content\":\"Scheduled from Publora\",\"platforms\":[\"$PUBLORA_PLATFORM_ID\"],\"scheduledTime\":\"$FUTURE_TIME\"}"
+  -H "Idempotency-Key: $SCHEDULE_KEY" \
+  -d "{\"content\":\"Scheduled from Publora\",\"platforms\":[\"$PUBLORA_PLATFORM_ID\"],\"scheduledTime\":\"$FUTURE_TIME\",\"requireFutureSchedule\":true}"
 ```
 
-Use a stable `Idempotency-Key` when retrying the same logical request. Do not generate a new key for each retry.
+If your system lacks `uuidgen`, replace `$(uuidgen)` with a unique value. After a timeout, retry only the `curl` command within 24 hours, keeping the key, time and body unchanged. A new key could create another post.
+
+With `requireFutureSchedule`, leave more than five seconds plus download time. With `mediaUrls`, add `"expectedMediaType": "image"` or `"expectedMediaType": "video"` to check all files. See [Create Post](https://docs.publora.com/endpoints/create-post#check-timing-and-file-type-before-saving).
 
 ## 3. Upload and schedule
 

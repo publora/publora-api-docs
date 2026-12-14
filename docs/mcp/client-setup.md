@@ -1,6 +1,26 @@
 # MCP Client Setup Guide
 
-Detailed setup instructions for connecting Publora MCP to different AI clients.
+Connect your AI assistant to Publora for all your channels or choose a dedicated Instagram or TikTok connection.
+
+## Choose a server
+
+| What you want | Connection name | Server URL |
+|---|---|---|
+| All channels, cross-posting or Agency work | `publora` | `https://mcp.publora.com/mcp` |
+| [Instagram](https://docs.publora.com/mcp/instagram) posts, Reels, Stories and insights | `publora-instagram` | `https://mcp.publora.com/instagram` |
+| [TikTok](https://docs.publora.com/mcp/tiktok) videos and photo posts | `publora-tiktok` | `https://mcp.publora.com/tiktok` |
+
+The Instagram and TikTok servers show tools and results for one network in your personal workspace. They use the same Publora permissions as the general server. Your credential can still access other channels through the general server or API.
+
+## Choose your client
+
+For Instagram or TikTok, add a **custom** connection. Use the name and entire URL from [your row](#choose-a-server) in place of the general server name and URL in the setup examples. Keep existing entries if you add another server. Each connection may ask you to sign in separately.
+
+- [Claude on web or desktop](#adding-it-by-url-instead) · [Claude Code](#claude-code-cli)
+- [ChatGPT](#chatgpt) · [Grok Bot](https://docs.publora.com/mcp/grok-bot#connect)
+- [Cursor](#cursor) · [VS Code](#vs-code) · [Other MCP clients](#other-remote-clients)
+
+After signing in, ask the assistant to list the accounts on the connection you just added. Try the preview in the [Instagram guide](https://docs.publora.com/mcp/instagram#try-a-preview) or [TikTok guide](https://docs.publora.com/mcp/tiktok#try-a-preview). The publishing examples further down this page use the general server.
 
 ## Prerequisites
 
@@ -18,22 +38,22 @@ Detailed setup instructions for connecting Publora MCP to different AI clients.
 
 ## Claude (web, desktop and mobile)
 
-Publora is in the Claude connectors directory. Open the listing and select **Connect**:
+For Instagram or TikTok, [add a custom connector by URL](#adding-it-by-url-instead). For the general server, select **Connect** in the Publora directory listing.
 
 **[claude.ai/directory/publora](https://claude.ai/directory/publora)**
 
 1. Claude opens a Publora window. Sign in to Publora if you aren't already; the consent page reads *"An application is requesting access to your Publora account"* and shows which account you are authorizing as.
 2. Click **Approve**. Publora mints a dedicated API key for this connector (named `MCP (Claude #<id>)`) and hands it to Claude as the access token — **you never paste a key**. Manage or revoke it any time on the **API** page in your dashboard.
-3. Publora's 20 personal tools appear in the connector, plus 52 `company_*` tools for Agency client work and permitted Company account administration (72 total). Re-authorize the same way if you revoke the key.
+3. The general connector provides personal tools and `company_*` tools for Agency work and permitted Company account administration. Re-authorize the same way if you revoke the key.
 
 No API key, no config file, no URL to paste. The connector belongs to your Claude account, so the same connection works in Claude on the web, in Claude Desktop and in the Claude mobile apps.
 
 ### Adding it by URL instead
 
-You can still add Publora as a custom connector by hand:
+Use a custom connector to choose your server.
 
 1. In Claude, open **Customize → Connectors** ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)), click **+** and choose **Add custom connector**.
-2. Name it **Publora** and enter the URL `https://mcp.publora.com/mcp`.
+2. Enter the [connection name and server URL](#choose-a-server) for the channels you want.
 3. Leave **OAuth Client ID** and **OAuth Client Secret** under **Advanced settings** empty. Claude registers itself with Publora automatically through **OAuth 2.1** (Dynamic Client Registration + PKCE).
 4. Click **Add**, then **Connect** — the same Publora window opens.
 
@@ -53,13 +73,13 @@ Start a new conversation and ask:
 "What MCP tools do you have available?"
 ```
 
-Claude should list the 20 personal Publora tools, including `account_context`, `post_stats`, `profile_stats`, `linkedin_create_reshare` and `linkedin_list_mentionables` (3 additional LinkedIn feed-retrieval tools — `linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions` — are pending LinkedIn approval). It also lists 52 `company_*` tools (72 total), whose access follows your Company account type and role.
+Check the tools under the connection you added. Instagram and TikTok each offer `list_connections`, `create_post`, `list_posts` and `get_post`. Instagram also offers `profile_stats` and `post_stats`. The general server includes additional tools such as `account_context` and `company_*` tools for authorized workspaces.
 
 ---
 
 ## Claude Code (CLI)
 
-Claude Code is Anthropic's command-line interface for Claude.
+In the commands below, replace both `publora` and its URL with the [name and URL you chose](#choose-a-server). Select that name when you run `/mcp`.
 
 ### Option 1: Sign in with OAuth (recommended)
 
@@ -67,7 +87,7 @@ Claude Code is Anthropic's command-line interface for Claude.
 claude mcp add --transport http --scope user publora https://mcp.publora.com/mcp
 ```
 
-Then run `/mcp` inside Claude Code, select **publora**, choose **Authenticate** and sign in to Publora in the browser window that opens. No API key needed. `--scope user` makes Publora available in every project; leave it out to add Publora to the current project only.
+Then run `/mcp` inside Claude Code, select your connection, choose **Authenticate** and sign in to Publora in the browser window that opens. No API key needed. `--scope user` makes Publora available in every project; leave it out to add Publora to the current project only.
 
 ### Option 2: CLI Command with an API Key
 
@@ -132,7 +152,15 @@ After restarting Claude Code:
 
 ## ChatGPT
 
-Publora is available as an app in ChatGPT. Open the listing and add it to your ChatGPT account:
+For **Instagram or TikTok**, use ChatGPT on the web if your workspace allows [custom MCP servers](https://developers.openai.com/api/docs/guides/custom-mcp-server).
+
+1. In **Plugins**, select **+ → Add custom MCP server**.
+2. Enter the [connection name and full server URL](#choose-a-server). Choose **OAuth**.
+3. Review the access request and select **Create as a plugin** if you agree.
+4. Find the plugin in your personal or workspace plugins and **install** it. Sign in to Publora when prompted.
+5. In chat, type `@` and choose the installed plugin.
+
+For the **general server**, add the Publora app from the directory.
 
 **[Publora in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6a7074e91c008191942479b885fb0d9b)**
 
@@ -145,59 +173,37 @@ The app belongs to your ChatGPT account, so the same connection is available in 
 
 ## Cursor
 
-Cursor is an AI-powered code editor with MCP support.
-
-### Project Configuration
-
-Create `.cursor/mcp.json` in your project:
+Use `.cursor/mcp.json` for one project or `~/.cursor/mcp.json` for all projects. The example below uses the general server. For Instagram or TikTok, replace both the name and the URL with the [values for that server](#choose-a-server). If `mcpServers` already exists, add just the new entry inside it.
 
 ```json
 {
   "mcpServers": {
-    "publora": {
-      "type": "http",
-      "url": "https://mcp.publora.com",
-      "headers": {
-        "Authorization": "Bearer sk_YOUR_API_KEY"
-      }
-    }
+    "publora": { "url": "https://mcp.publora.com/mcp" }
   }
 }
 ```
 
-### Global Configuration
+Sign in to Publora when Cursor prompts you.
 
-For all projects, edit `~/.cursor/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "publora": {
-      "type": "http",
-      "url": "https://mcp.publora.com",
-      "headers": {
-        "Authorization": "Bearer sk_YOUR_API_KEY"
-      }
-    }
-  }
-}
-```
+If you use an API key instead, set `PUBLORA_API_KEY` in the environment that launches Cursor. Inside your chosen server entry, add `"headers": { "Authorization": "Bearer ${env:PUBLORA_API_KEY}" }` alongside `"url"`. See [Cursor MCP configuration](https://cursor.com/docs/context/mcp) for details.
 
 ### Verification
 
 1. Restart Cursor
 2. Open the AI chat
-3. Ask: "List my Publora connections"
+3. Ask the assistant to list accounts using the connection name you added.
 
 ---
 
 ## VS Code / JetBrains / Other MCP Clients
 
-Publora MCP is a standard MCP Streamable HTTP endpoint. Most MCP clients accept the same shape with minor key-name differences:
+### VS Code
 
-- **URL:** `https://mcp.publora.com`
-- **Header:** `Authorization: Bearer sk_YOUR_API_KEY` (or `x-publora-key: sk_YOUR_API_KEY`)
-- **Transport:** HTTP (Streamable HTTP)
+Run **MCP: Add Server** from the Command Palette. Choose HTTP, paste the [full server URL](#choose-a-server) and use the connection name as the server ID. Choose where to save it and sign in when prompted. See the [VS Code MCP guide](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) for configuration options.
+
+### Other remote clients
+
+In JetBrains or another client that supports custom remote MCP servers, choose **Streamable HTTP**. Enter the [server URL and connection name](#choose-a-server). Sign in with OAuth if supported. For key-based clients, use `Authorization: Bearer sk_YOUR_API_KEY` or `x-publora-key: sk_YOUR_API_KEY` in the client's secure settings. Keep keys out of chat.
 
 Refer to your client's MCP configuration docs for the exact config-file path and top-level JSON key (commonly `mcpServers`, `servers`, or a client-specific path). The Claude Code, Cursor, and mcporter examples on this page cover the most common config shapes.
 
@@ -557,11 +563,13 @@ Some clients support environment variable interpolation:
 ### Tools not appearing
 
 1. **Restart your client** — MCP servers load on startup
-2. **Check JSON syntax** — Validate at [jsonlint.com](https://jsonlint.com)
-3. **Verify type is "http"** — Not "url" or "sse"
-4. **Check the URL** — Both `https://mcp.publora.com/mcp` (the address in the Claude directory listing and the server card) and `https://mcp.publora.com` work
+2. **Check JSON syntax** — Validate the file locally, especially if it includes credentials.
+3. **Check the transport** — Choose Streamable HTTP if your client asks for a transport.
+4. **Check the URL** — Keep the full [server path](#choose-a-server). Both `https://mcp.publora.com/mcp` and `https://mcp.publora.com` open the general server.
 
 ### Authentication errors
+
+For OAuth, reconnect the selected server and approve access in the Publora window. For a static API key, check the following.
 
 1. **Include "Bearer" prefix** — `Authorization: Bearer sk_...`
 2. **Check key format** — Should start with `sk_`
@@ -579,6 +587,6 @@ Some clients support environment variable interpolation:
 
 ## Next Steps
 
-- [Tools Reference](./tools-reference.md) — All 20 personal tools with parameters
+- [Tools Reference](./tools-reference.md) — General server tools and single-network inputs
 - [Examples](./examples.md) — Real-world conversation examples
 - [Troubleshooting](./troubleshooting.md) — Common issues and solutions

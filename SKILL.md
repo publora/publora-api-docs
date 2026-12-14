@@ -56,6 +56,8 @@ const response = await fetch('https://api.publora.com/api/v1/platform-connection
 
 **Note:** The MCP server uses `Authorization: Bearer sk_...` instead. Same key, different header format.
 
+For MCP, see [client setup](https://docs.publora.com/mcp/client-setup) and the [Instagram](https://docs.publora.com/mcp/instagram) and [TikTok](https://docs.publora.com/mcp/tiktok) guides. These connections limit the tools shown while keeping normal Publora credential permissions.
+
 ## Quick Reference
 
 ### Agency client posts
@@ -153,6 +155,8 @@ const response = await fetch('https://api.publora.com/api/v1/create-post', {
   })
 });
 ```
+
+On `POST /create-post`, use `requireFutureSchedule: true` if immediate delivery would be a mistake. Leave more than five seconds plus transfer time. On `FUTURE_SCHEDULE_REQUIRED`, check `serverTime` and confirm a later time with the user. With `mediaUrls`, set `expectedMediaType` to `image` or `video` when every file must match that type.
 
 ### Publish Now
 

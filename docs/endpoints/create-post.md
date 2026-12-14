@@ -25,12 +25,36 @@ POST https://api.publora.com/api/v1/create-post
 |-----------|------|----------|-------------|
 | `content` | string | Conditional | Normally required and non-empty. It may be omitted or empty when a targeted LinkedIn connection has repost intent through `platformSettings.linkedin.repostEnabled: true` or a non-empty `repostParentUrn`; the repost settings must still form a valid parent/enable combination. Non-string truthy values (numbers, objects) can pass the initial content gate but cause unexpected behavior. |
 | `platforms` | string[] | Yes | Array of `<lowercase-prefix>-<id>` connection IDs. The ID cannot contain whitespace, `/`, `?`, or `#`; colons are allowed (e.g., `twitter-123456789`, `bluesky-did:plc:abc123`). Each ID must appear at most once — a repeated ID is rejected with `400 "Platforms must not contain duplicates"`. |
-| `scheduledTime` | string | No | ISO 8601 UTC datetime. If omitted, the post is created as a `draft`. A time in the past is **never silently accepted** — it is either clamped to server time with a `SCHEDULED_TIME_COERCED` warning in the response, or rejected with `400 SCHEDULED_TIME_IN_PAST`. See [Past scheduled times](#past-scheduled-times). |
+| `scheduledTime` | string | No | ISO 8601 UTC date and time. Omit for a draft or with `publishNow: true`. See [Past scheduled times](#past-scheduled-times). |
+| `requireFutureSchedule` | boolean | No | Set to `true` to reject a draft or immediate delivery. The time must remain more than five seconds ahead through media processing. Defaults to `false`. |
 | `publishNow` | boolean | No | `true` publishes immediately. The server uses its own current time as `scheduledTime`, creates the post as `scheduled` and starts delivery at once. Omitted or `false` keeps the default: a draft without `scheduledTime`, a scheduled post with it. Cannot be combined with a future `scheduledTime` or `status: "draft"` (`400 PUBLISH_NOW_CONFLICT`). See [Publish now](#publish-now). |
 | `platformSettings` | object | No | Per-platform settings that are merged with server-side defaults. User-provided values override defaults on a per-platform basis. The accepted keys are `tiktok`, `instagram`, `youtube`, `threads`, `twitter`, `telegram`, and `linkedin`. **Any unknown top-level platform or unknown nested key is rejected with `400 PLATFORM_SETTING_UNKNOWN` and nothing is persisted** — see [Unknown platformSettings paths](#unknown-platformsettings-paths) for the exact accepted tree. Each platform key must map to a plain object. Validation errors (`"Invalid platformSettings JSON"`, `"platformSettings must be an object"`) are returned if the field is present and malformed. |
 | `firstComment` | object | No | Legacy single-comment form `{ "text": "…", "platforms": ["linkedin"] }`; equivalent to the first item of `firstComments`. Do not send both fields. See [First comments](#first-comment). |
 | `firstComments` | object[]/null | No | Up to three ordered `{ text, platforms?, delaySeconds? }` comments. `null` or `[]` means none. `platforms` are platform **types**, not connection IDs; `delaySeconds` is an integer from 0 to 86,400. See [First comments](#first-comment). |
 | `mediaUrls` | string[] | No | Up to **10** public **https** image/video URLs. Publora downloads them server-side and attaches them to the post **before** validation, so you can attach media *and* schedule in one call (pass together with `scheduledTime`). This is the one-shot alternative to the draft → `get-upload-url` → schedule flow. Ingestion is rate-limited to 60 URLs/hour. See [Posts with Media](#posts-with-media). |
+| `expectedMediaType` | string | No | With `mediaUrls`, require every downloaded file to match `image` or `video`. Works for drafts too. |
+
+## Check timing and file type before saving
+
+Use either check independently on `POST /create-post` with real destinations. The playground acknowledges requests without running these checks. Omitting both fields preserves existing behavior.
+
+```json
+{
+  "content": "Meet the team",
+  "platforms": ["instagram-YOUR_CONNECTION_ID"],
+  "scheduledTime": "2027-03-01T14:00:00Z",
+  "requireFutureSchedule": true,
+  "mediaUrls": ["https://cdn.example.com/team.mp4"],
+  "expectedMediaType": "video",
+  "platformSettings": { "instagram": { "videoType": "REELS" } }
+}
+```
+
+Replace the account, time and file URL before sending. Publora checks the time when it receives the request and again before the first save. If a download takes too long, HTTP 400 `FUTURE_SCHEDULE_REQUIRED` includes `serverTime`. Choose a later time with enough room for the transfer. Standard date and `publishNow` validation runs first.
+
+Publora checks the detected file type, even if the URL ends in a different extension. A mismatch returns HTTP 400 with an `error` message. Neither check creates a post on failure.
+
+Both fields count toward the [idempotency](#idempotency) request body. A completed replay returns the original result before checking the time again.
 
 ## Response
 
@@ -91,32 +115,15 @@ Set `publishNow: true` to publish a post immediately instead of at a scheduled t
 - **Conflicts.** `publishNow: true` with a future `scheduledTime` or with `status: "draft"` returns `400 PUBLISH_NOW_CONFLICT`. A `scheduledTime` that is not in the future is ignored in favour of server time. A non-boolean `publishNow` returns `400 INVALID_PUBLISH_NOW`.
 - **Retries.** A retried Publish Now request can publish twice. Send an [`Idempotency-Key`](#idempotency) and reuse it with the identical body.
 
-> **Older clients.** A `scheduledTime` within a few seconds of server time is still treated as an immediate publication, so existing integrations keep working. New integrations should send `publishNow: true`.
+> **Immediate delivery.** Without `requireFutureSchedule: true`, a time up to five seconds ahead can trigger immediate publication. Use `publishNow: true` when you intend to publish immediately.
 
 ## Past scheduled times
 
-A `scheduledTime` in the past is handled by how far in the past it is. The 5-minute
-tolerance absorbs ordinary client clock skew; anything beyond it is a real bug in the
-caller's logic.
+Without `requireFutureSchedule: true`, the server adjusts a time less than five minutes in the past to its current time and returns a `SCHEDULED_TIME_COERCED` warning. For older timestamps, strict mode returns HTTP 400 `SCHEDULED_TIME_IN_PAST`. With strict mode disabled, the server adjusts those times too.
 
-| How far in the past | Behaviour today | Behaviour when strict mode is active (scheduled 2026-08-25 by default) |
-|---------------------|-----------------|----------------------------|
-| Less than 5 minutes | Clamped to server time + `SCHEDULED_TIME_COERCED` warning | **Unchanged** — clamped + warned |
-| 5 minutes or more | Clamped to server time + `SCHEDULED_TIME_COERCED` warning | **Rejected** with `400` / `SCHEDULED_TIME_IN_PAST` |
+With `requireFutureSchedule: true`, an adjusted time fails the future check. Strict mode can reject the original timestamp first.
 
-> **⚠️ Scheduled strict date — 2026-08-25.** Sending a `scheduledTime` 5+ minutes in the
-> past currently succeeds with a warning. It is scheduled to become a hard `400` on
-> **2026-08-25**, unless production configuration overrides that date either way.
-> If you see `SCHEDULED_TIME_COERCED` in your responses today, fix it before that date:
-> the usual causes are an unsynced client clock, a local-time value sent without a UTC
-> offset, or replaying a stored `scheduledTime` from an earlier run. Compare your
-> requested time against the `serverTime` / `effective` values the API returns.
-
-> **The 5-minute tolerance is permanent.** The sunset changes the handling of times
-> **5+ minutes** in the past and nothing else. A time 2 minutes in the past will still
-> be clamped-and-warned after 2026-08-25, exactly as it is today.
-
-The rejection body:
+A strict-mode rejection looks like this.
 
 ```json
 {
@@ -570,6 +577,10 @@ Platform IDs use `<lowercase-prefix>-<id>`. The prefix must contain only lowerca
 | 400 | `"Invalid platforms JSON format"` | `platforms` contains malformed JSON |
 | 400 | `"Invalid platform ID format: <id>"` | Prefix is not lowercase letters, or the ID is empty or contains whitespace, `/`, `?`, or `#` |
 | 400 | `"Platforms must not contain duplicates"` | The same connection ID appears more than once in `platforms` |
+| 400 | `FUTURE_SCHEDULE_REQUIRED` | The request requires a future schedule. Check `serverTime`, allow for media transfer and choose a later time. |
+| 400 | `"requireFutureSchedule must be a boolean"` | Send a JSON boolean. |
+| 400 | `"expectedMediaType requires image or video and mediaUrls"` | Supply `mediaUrls` and a supported type. |
+| 400 | `"Expected video media. Check the files and requested format."` | A file did not match the requested type. The message names `image` when that was requested. |
 | 400 | `"Invalid scheduled time format"` | `scheduledTime` is not a valid ISO 8601 datetime |
 | 400 | `"publishNow must be a boolean"` | `code: "INVALID_PUBLISH_NOW"`. `publishNow` is present but not `true` or `false` |
 | 400 | `"publishNow cannot be combined with a draft status"` / `"publishNow cannot be combined with an invalid or future scheduledTime"` | `code: "PUBLISH_NOW_CONFLICT"`. See [Publish now](#publish-now) |

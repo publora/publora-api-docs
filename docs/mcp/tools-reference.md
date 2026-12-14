@@ -1,6 +1,24 @@
 # MCP Tools Reference
 
-Publora exposes **20 personal tools + 52 Company tools (72 total)**. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools-52), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Mastodon and Bluesky analytics are available as `post_stats` and `profile_stats`; LinkedIn analytics is available via the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml), not MCP. Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](../guides/agency-quickstart.md). See the note under `update_post` for the Agency single first-comment contract.
+Choose the tools and parameters for the Publora server you connected.
+
+## Instagram and TikTok tools
+
+Both [single-network connections](https://docs.publora.com/mcp/client-setup#choose-a-server) offer `list_connections`, `create_post`, `list_posts` and `get_post`. Instagram also offers `profile_stats` and `post_stats`. Each connection returns only its own network's results. When a post has multiple destinations, check them all before editing it in Publora.
+
+For `create_post`, pass one `platformId` from `list_connections`, non-empty `content`, a `mode` and a unique `idempotencyKey`. Retry only with identical arguments and the same key within 24 hours. For TikTok, include the creator's chosen `settings.viewerSetting` even for drafts.
+
+| Mode | What to send |
+|---|---|
+| `draft` | Omit `scheduledTime`. You can add files later using the returned `editorUrl`. |
+| `schedule` | Include direct HTTPS `mediaUrls` and a future `scheduledTime` with a UTC offset or `Z`. Leave more than five seconds plus time to download the files. |
+| `publish_now` | Include direct HTTPS `mediaUrls` and omit `scheduledTime`. Check `get_post` for the outcome. |
+
+With `mediaUrls`, you can set `mediaType` to `image` or `video` to check every file. Use [Instagram](https://docs.publora.com/mcp/instagram) or [TikTok](https://docs.publora.com/mcp/tiktok) for format and audience examples. Use the Publora editor to change or cancel a saved post.
+
+## General server
+
+The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools-52), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Mastodon and Bluesky analytics are available as `post_stats` and `profile_stats`; LinkedIn analytics is available via the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml), not MCP. Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](../guides/agency-quickstart.md). See the note under `update_post` for the Agency single first-comment contract.
 
 > **Note:** Most tools return the backend API object. `list_connections` deliberately wraps the backend list as `{ "connections": [...] }` for MCP structured content. `list_posts` also supports a `concise` mode that truncates content previews and adds response-format metadata.
 
@@ -1223,7 +1241,7 @@ async def list_mentionables():
 
 ## Company Tools (52)
 
-The catalogue contains 52 separate Company operations alongside 20 personal tools, for 72 total. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
+The general server offers Company operations alongside personal tools. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
 
 Arguments are top-level: there is no `command` wrapper or `action` selector. For example, call `company_list_channels` with `{"workspaceId":"<returned Workspace ID>"}`. For a zero-argument operation, send `arguments: {}`. The [public server card](https://mcp.publora.com/.well-known/mcp/server-card.json) contains the deployed input schemas; authenticated `tools/list` is authoritative for your connection.
 

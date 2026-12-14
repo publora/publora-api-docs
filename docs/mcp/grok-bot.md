@@ -11,17 +11,19 @@ The free Publora Starter plan works: 3 social accounts and 15 posts a month on e
 
 ## Connect
 
-**1. Ask the bot to add the server.** Open a chat with your bot and send:
+**1. Ask the bot to add the server.** For Instagram or TikTok, replace both `Publora` and the URL in this message with the [name and URL for your network](https://docs.publora.com/mcp/client-setup#choose-a-server). Send the message as written for the general server.
 
 ```text
 Add a custom MCP server called Publora at https://mcp.publora.com/mcp
 ```
 
-**2. Authorize.** The bot adds the server and shows a **Publora** card with an **Authorize** button. Click it, then click **Continue**.
+**2. Authorize.** The bot adds the server and shows a card for the server you named with an **Authorize** button. Click it, then click **Continue**.
 
 **3. Sign in to Publora.** Your browser opens Publora. Sign in and click **Approve**.
 
-**4. Verify.** Back in Grok Bot, the card changes to **Publora · Added**, and the bot confirms that Publora is connected.
+**4. Verify.** Back in Grok Bot, the card shows **Added**, and the bot confirms that Publora is connected.
+
+For a single network, try the [Instagram preview](https://docs.publora.com/mcp/instagram#try-a-preview) or [TikTok preview](https://docs.publora.com/mcp/tiktok#try-a-preview). The examples below use the general server.
 
 To see it later, open **Connect apps** in the sidebar and select the connected count next to the title. Publora appears among your installed plugins. An installed plugin is available to every bot on your account.
 
@@ -62,6 +64,6 @@ To check that the bot can call Publora without reaching a real audience, ask it 
 
 **You'd rather use an API key.** Use the sign-in above instead. It keeps the token on Grok Bot's connector backend, away from the bot. Never paste a Publora API key into the chat or into the server address; if you already did, delete that key on the **API** page of your Publora dashboard and create a new one.
 
-**`localhost` doesn't work.** Grok Bot works on a cloud computer, so `localhost` there is not your machine. Use `https://mcp.publora.com/mcp`.
+**`localhost` doesn't work.** Grok Bot works on a cloud computer, so `localhost` there is not your machine. Use the full [remote server URL](https://docs.publora.com/mcp/client-setup#choose-a-server) you selected.
 
 Questions: support@publora.com
