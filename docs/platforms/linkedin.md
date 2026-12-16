@@ -108,7 +108,7 @@ Use the following format in your post content:
 
 **Mentioning a person:**
 ```
-Great insights from @{urn:li:person:ACoAABcD1234EfG|Serge Bulaev} on building APIs!
+Great insights from @{urn:li:person:Dk968RHxiO|Serge Bulaev} on building APIs!
 ```
 Result: `Great insights from @Serge Bulaev on building APIs!`
 
@@ -122,7 +122,7 @@ Both mentions will be rendered as clickable links on LinkedIn.
 
 ### How to Find LinkedIn URNs
 
-- **Person URN**: The member ID from LinkedIn's API. The format is `urn:li:person:{member_id}`. Member IDs are typically long alphanumeric strings (e.g. `ACoAABcD1234EfG`). You can find them via LinkedIn's API (`/me` endpoint) or browser developer tools.
+- **Person URN**: Format `urn:li:person:{member_id}`, where the id is LinkedIn's native member id (e.g. `Dk968RHxiO`). Get it with a ready mention token from a public profile link through the [person lookup](../endpoints/linkedin-person-lookup.md), or from the [mentionables directory](../endpoints/linkedin-mentionables.md). The `ACoAA…` ids from linkedin.com URLs and page source are rejected.
 - **Organization URN**: Found in the company page URL or via LinkedIn's API. Format: `urn:li:organization:{numeric_id}`. Organization IDs are typically 8-digit numbers.
 
 > **Important:** You must use a valid LinkedIn URN ID. Invalid or made-up IDs will cause a `400` error: `"Person URN ID in commentary field is invalid."` Always verify the URN before posting. See the [LinkedIn Mentions Guide](../guides/linkedin-mentions.md) for details.
@@ -137,7 +137,7 @@ Both mentions will be rendered as clickable links on LinkedIn.
 | Correct | Incorrect |
 |---------|-----------|
 | `@{urn:li:organization:98765432\|Acme Corp Inc}` | `@{urn:li:organization:98765432\|Acme Corp}` |
-| `@{urn:li:person:ACoAADeFgHi5678\|John Smith}` | `@{urn:li:person:ACoAADeFgHi5678\|john smith}` |
+| `@{urn:li:person:Dk968RHxiO\|John Smith}` | `@{urn:li:person:Dk968RHxiO\|john smith}` |
 
 If the name doesn't match exactly, the mention will appear as plain text instead of a clickable link.
 
@@ -152,7 +152,7 @@ const response = await fetch('https://api.publora.com/api/v1/create-post', {
     'x-publora-key': 'YOUR_API_KEY'
   },
   body: JSON.stringify({
-    content: 'Excited to collaborate with @{urn:li:person:ACoAABcD1234EfG|Serge Bulaev} on this project!',
+    content: 'Excited to collaborate with @{urn:li:person:Dk968RHxiO|Serge Bulaev} on this project!',
     platforms: ['linkedin-987654321']
   })
 });
@@ -169,7 +169,7 @@ response = requests.post(
         'x-publora-key': 'YOUR_API_KEY'
     },
     json={
-        'content': 'Excited to collaborate with @{urn:li:person:ACoAABcD1234EfG|Serge Bulaev} on this project!',
+        'content': 'Excited to collaborate with @{urn:li:person:Dk968RHxiO|Serge Bulaev} on this project!',
         'platforms': ['linkedin-987654321']
     }
 )

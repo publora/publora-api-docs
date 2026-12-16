@@ -1235,7 +1235,7 @@ async def list_mentionables():
 }
 ```
 
-`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL.
+`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL. To get a mention token from a public profile link, use the REST [person lookup](../endpoints/linkedin-person-lookup.md); it has no MCP tool yet.
 
 ---
 

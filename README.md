@@ -74,6 +74,7 @@ curl -X POST https://api.publora.com/api/v1/create-post \
 | `POST` | `/company/linkedin-page-posts/batch` | Read up to 50 Company Page posts by ID, optionally with engagement summaries | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
 | `POST` | `/company/linkedin-page-posts/comments` | List comments on a Company Page post | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
 | `POST` | `/company/linkedin-page-posts/reactions` | List reactions on a Company Page post | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
+| `POST` | `/company/linkedin-person-lookup` | Get a mention token from a LinkedIn profile link (Agency) | [View](https://docs.publora.com/endpoints/linkedin-person-lookup#agency-workspaces) |
 | `POST` | `/post-statistics` | Get Mastodon/Bluesky post engagement | [View](https://docs.publora.com/endpoints/platform-statistics) |
 | `POST` | `/profile-statistics` | Get Mastodon/Bluesky follower counts | [View](https://docs.publora.com/endpoints/platform-statistics) |
 | `POST` | `/linkedin-post-statistics` | Get LinkedIn post analytics | [View](https://docs.publora.com/endpoints/linkedin-statistics) |
@@ -82,6 +83,7 @@ curl -X POST https://api.publora.com/api/v1/create-post \
 | `DELETE` | `/linkedin-reactions` | Remove a LinkedIn reaction | [View](https://docs.publora.com/endpoints/linkedin-reactions) |
 | `POST` | `/linkedin-reshare` | Reshare an existing LinkedIn post | [View](https://docs.publora.com/endpoints/linkedin-reshare) |
 | `GET` | `/linkedin-mentionables` | List mentionable LinkedIn people | [View](https://docs.publora.com/endpoints/linkedin-mentionables) |
+| `GET` | `/linkedin-person-lookup` | Get a mention token from a LinkedIn profile link | [View](https://docs.publora.com/endpoints/linkedin-person-lookup) |
 | `POST` | `/linkedin-followers` | Get LinkedIn follower statistics | [View](https://docs.publora.com/endpoints/linkedin-followers) |
 | `POST` | `/linkedin-profile-summary` | Get LinkedIn profile summary | [View](https://docs.publora.com/endpoints/linkedin-profile-summary) |
 
@@ -156,6 +158,7 @@ All plans include full API access. Machine-readable pricing: [publora.com/pricin
 - [LinkedIn Reactions](https://docs.publora.com/endpoints/linkedin-reactions) — add/remove reactions
 - [LinkedIn Reshare](https://docs.publora.com/endpoints/linkedin-reshare) — repost an existing LinkedIn post
 - [LinkedIn Mentionables](https://docs.publora.com/endpoints/linkedin-mentionables) — list the people you can @mention, with ready-to-paste tokens
+- [LinkedIn Person Lookup](https://docs.publora.com/endpoints/linkedin-person-lookup) — turn a public profile link into an @mention token
 
 ### Platform Guides
 - [X / Twitter](https://docs.publora.com/platforms/x-twitter) · [LinkedIn](https://docs.publora.com/platforms/linkedin) · [Instagram](https://docs.publora.com/platforms/instagram) · [Threads](https://docs.publora.com/platforms/threads) · [TikTok](https://docs.publora.com/platforms/tiktok) · [YouTube](https://docs.publora.com/platforms/youtube) · [Facebook](https://docs.publora.com/platforms/facebook) · [Bluesky](https://docs.publora.com/platforms/bluesky) · [Mastodon](https://docs.publora.com/platforms/mastodon) · [Telegram](https://docs.publora.com/platforms/telegram)

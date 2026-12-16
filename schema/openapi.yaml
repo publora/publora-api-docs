@@ -7248,6 +7248,115 @@ paths:
                 upgradeRequired:
                   value: { "error": "The mentionable-people directory is available on paid plans — upgrade to access it", "code": "UPGRADE_REQUIRED" }
 
+  /linkedin-person-lookup:
+    parameters:
+      - $ref: "#/components/parameters/XPubloraClient"
+    get:
+      summary: Look up a LinkedIn person by profile link
+      description: "Resolve a public LinkedIn profile link to a mention token through the account's own connected LinkedIn Page. Requires a paid plan or trial. Each LinkedIn account has 20 lookups per UTC day; cached answers are free. Lookup failures carry the stable code in `error` and the text in `message`."
+      operationId: lookupLinkedInPerson
+      tags:
+        - LinkedIn Analytics
+      parameters:
+        - name: platformId
+          in: query
+          required: true
+          description: "LinkedIn channel that will publish: the Page, or the profile of the member who connected it"
+          schema:
+            type: string
+            example: "linkedin-ABC123"
+        - name: profileUrl
+          in: query
+          required: true
+          description: "Public profile link, linkedin.com/in/<name>. Links with an internal id (/in/ACoA…) are refused."
+          schema:
+            type: string
+            example: "https://www.linkedin.com/in/ada-lovelace/"
+      responses:
+        "200":
+          description: Resolved person and the remaining daily allowance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  person:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "Ada_1-x"
+                      urn:
+                        type: string
+                        example: "urn:li:person:Ada_1-x"
+                      name:
+                        type: string
+                        nullable: true
+                        example: "Ada Lovelace"
+                      mention:
+                        type: string
+                        nullable: true
+                        description: "Mention token for post text; null when LinkedIn does not share a usable name"
+                        example: "@{urn:li:person:Ada_1-x|Ada Lovelace}"
+                  allowance:
+                    type: object
+                    properties:
+                      limit:
+                        type: integer
+                        example: 20
+                      remaining:
+                        type: integer
+                        example: 19
+                      resetAt:
+                        type: string
+                        format: date-time
+                        example: "2026-12-10T00:00:00.000Z"
+        "400":
+          description: "LINKEDIN_PROFILE_URL_INVALID, OPAQUE_PROFILE_URL or LINKEDIN_LOOKUP_CHANNEL_REQUIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Invalid API key, or LINKEDIN_TOKEN_EXPIRED"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "402":
+          description: "CHANNEL_CAPACITY_PAYMENT_PENDING"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: "PAID_PLAN_REQUIRED, NO_PAGE_AVAILABLE, NOT_PAGE_ADMIN, PAGE_RECONNECT_REQUIRED, CHANNEL_RECONNECT_REQUIRED or CONNECTION_READ_ONLY; also API access not enabled"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "LINKEDIN_PERSON_NOT_FOUND or LINKEDIN_CONNECTION_NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "429":
+          description: "LINKEDIN_RATE_LIMITED: daily allowance spent, or LinkedIn limited the request"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE: the allowance could not be checked"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
   /list-posts:
     parameters:
       - $ref: "#/components/parameters/XPubloraClient"
