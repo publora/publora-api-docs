@@ -151,9 +151,11 @@ Lookup errors have the shape `{ "error": "<CODE>", "message": "<text>" }`:
 | 404 | `LINKEDIN_CONNECTION_NOT_FOUND` | No LinkedIn channel with that `platformId` |
 | 404 | `LINKEDIN_PERSON_NOT_FOUND` | LinkedIn did not find the profile: the link may be outdated, or hidden by privacy settings |
 | 429 | `LINKEDIN_RATE_LIMITED` | The daily allowance is spent (the response includes `allowance`), or LinkedIn limited the request. Honor `Retry-After` when present |
-| 503 or other 5xx | `LINKEDIN_TEMPORARILY_UNAVAILABLE` | The allowance could not be checked (`503`, `Retry-After: 60`), or LinkedIn failed (`5xx`). The lookup is not charged. Retry later |
+| 502, or LinkedIn's own 5xx status | `LINKEDIN_TEMPORARILY_UNAVAILABLE` | LinkedIn failed or could not be reached, or the lookup could not be completed. A failed LinkedIn request gives the lookup back. Retry later |
+| 503 with `Retry-After: 60` | `LINKEDIN_TEMPORARILY_UNAVAILABLE` | The allowance could not be checked. LinkedIn is not called and the lookup is not charged |
+| 504 | `LINKEDIN_REQUEST_TIMEOUT` | The request deadline passed. A lookup that timed out waiting for LinkedIn is given back. Retry with backoff |
 
-Other LinkedIn failures use the same shape, for example `401 LINKEDIN_TOKEN_EXPIRED` when the channel must be reconnected. [API key errors](../guides/error-codes.md) keep their usual shape. A read-only connection is refused with `"code": "MCP_READ_ONLY"`.
+A lookup error sent with a `Retry-After` header repeats its value as `retryAfter` in the body. Other LinkedIn failures use the same shape, for example `401 LINKEDIN_TOKEN_EXPIRED` when the channel must be reconnected. [API key errors](../guides/error-codes.md) keep their usual shape. A read-only connection is refused with `"code": "MCP_READ_ONLY"`.
 
 ## Agency Workspaces
 
@@ -206,7 +208,7 @@ See the [Agency quickstart](../guides/agency-quickstart.md) for Workspace IDs an
 
 ## Checks When Publishing
 
-Publora checks person mentions when a LinkedIn post is scheduled and again right before it is sent. In a personal account, a person found by this lookup can be mentioned only from the Page, or from the profile of the member who connected it. If the Page is disconnected later, a post already scheduled from that profile will not be sent.
+Publora checks person mentions when a LinkedIn post is scheduled and again right before it is sent. In a personal account, a person found by this lookup can be mentioned only from a connected Page, or from the profile of the LinkedIn member who connected one. If no such Page is usable when the post is due, a post already scheduled from that profile will not be sent.
 
 | Code | Meaning |
 |------|---------|
@@ -215,9 +217,9 @@ Publora checks person mentions when a LinkedIn post is scheduled and again right
 | `NOT_PAGE_ADMIN` | Personal accounts only: the channel does not belong to the member who connected the Page |
 | `CHANNEL_RECONNECT_REQUIRED` | The channel uses the old LinkedIn app |
 
-For personal accounts, scheduling returns `400` with the code in `errors`. People captured in your [mentionables directory](linkedin-mentionables.md) through comments and reactions do not need a Page, and neither does mentioning yourself.
+For personal accounts, scheduling returns `400` with the code in `validation.errors[].code`. People captured in your [mentionables directory](linkedin-mentionables.md) through comments and reactions do not need a Page, and neither does mentioning yourself.
 
-Use the token in **post text**. In Agency Workspaces it also works in on-demand comments, but not in first comments.
+Use the token in **post text**. In a personal account, comments keep their earlier mention check (`LINKEDIN_MENTION_RESELECT_REQUIRED`) and need no Page. In Agency Workspaces, on-demand comments get the same checks as posts, and the token does not work in first comments.
 
 ## Related
 
