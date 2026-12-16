@@ -248,7 +248,7 @@ Images ChatGPT generates work the same way when ChatGPT passes them over as a fi
 
 ### Mention a Person in a Post
 
-> **You:** Schedule a LinkedIn post for tomorrow at 9am thanking John Smith (urn:li:person:ACoAABcD1234EfG) for his help
+> **You:** Schedule a LinkedIn post for tomorrow at 9am thanking John Smith (urn:li:person:Dk968RHxiO) for his help
 
 > **Claude:** Done! I've scheduled the post with the mention:
 >
@@ -269,7 +269,7 @@ Images ChatGPT generates work the same way when ChatGPT passes them over as a fi
 
 ### Multiple Mentions
 
-> **You:** Post to LinkedIn: "Shoutout to @{urn:li:person:ACoAADeFgHi5678|Jane Doe} and the team at @{urn:li:organization:98765432|Tech Startup Inc} for the collaboration!"
+> **You:** Post to LinkedIn: "Shoutout to @{urn:li:person:Ab12Cd34Ef|Jane Doe} and the team at @{urn:li:organization:98765432|Tech Startup Inc} for the collaboration!"
 
 > **Claude:** Posted! Both mentions will appear as clickable links:
 > - Jane Doe → links to her profile

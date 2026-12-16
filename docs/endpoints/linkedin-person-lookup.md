@@ -151,7 +151,7 @@ Lookup errors have the shape `{ "error": "<CODE>", "message": "<text>" }`:
 | 404 | `LINKEDIN_CONNECTION_NOT_FOUND` | No LinkedIn channel with that `platformId` |
 | 404 | `LINKEDIN_PERSON_NOT_FOUND` | LinkedIn did not find the profile: the link may be outdated, or hidden by privacy settings |
 | 429 | `LINKEDIN_RATE_LIMITED` | The daily allowance is spent (the response includes `allowance`), or LinkedIn limited the request. Honor `Retry-After` when present |
-| 503 | `LINKEDIN_TEMPORARILY_UNAVAILABLE` | The allowance could not be checked. Retry after `Retry-After` (60 seconds) |
+| 503 or other 5xx | `LINKEDIN_TEMPORARILY_UNAVAILABLE` | The allowance could not be checked (`503`, `Retry-After: 60`), or LinkedIn failed (`5xx`). The lookup is not charged. Retry later |
 
 Other LinkedIn failures use the same shape, for example `401 LINKEDIN_TOKEN_EXPIRED` when the channel must be reconnected. [API key errors](../guides/error-codes.md) keep their usual shape. A read-only connection is refused with `"code": "MCP_READ_ONLY"`.
 

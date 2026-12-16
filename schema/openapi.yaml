@@ -7351,7 +7351,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "503":
-          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE: the allowance could not be checked"
+          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE: the allowance could not be checked (Retry-After: 60); the lookup is not charged"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "5XX":
+          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE: LinkedIn failed (its 5xx status, or 502); the lookup is not charged"
           content:
             application/json:
               schema:
@@ -7969,7 +7975,7 @@ paths:
                 message:
                   type: string
                   description: "Required string; may be empty with imageUrl. Raw comment input (max 10000 characters); after mention conversion, the sent text is limited to 1250 characters. Supports @{urn:li:person:ID|Name} and organization mentions."
-                  example: "Great insights @{urn:li:person:ACoAABcD1234EfG|Jane Smith}! Thanks for sharing."
+                  example: "Great insights @{urn:li:person:Dk968RHxiO|Jane Smith}! Thanks for sharing."
                 platformId:
                   type: string
                   description: "LinkedIn connection ID"
