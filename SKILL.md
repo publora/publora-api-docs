@@ -79,6 +79,7 @@ Check the current formats and settings through `GET /company/platforms`.
 | `/company/linkedin-page-posts/batch` | POST | Read up to 50 Company Page posts by ID, optionally with engagement summaries ([guide](docs/guides/agency-linkedin-page-reads.md)) |
 | `/company/linkedin-page-posts/comments` | POST | List comments on one Company Page post ([guide](docs/guides/agency-linkedin-page-reads.md)) |
 | `/company/linkedin-page-posts/reactions` | POST | List reactions on one Company Page post ([guide](docs/guides/agency-linkedin-page-reads.md)) |
+| `/company/linkedin-person-lookup` | POST | Mention token from a public LinkedIn profile link ([reference](docs/endpoints/linkedin-person-lookup.md#agency-workspaces)) |
 | `/company/post-groups/:postGroupId/approval` | POST | Request a client review round, optionally with a future `scheduledTime` |
 
 ### Posts
@@ -126,6 +127,7 @@ Check the current formats and settings through `GET /company/platforms`.
 | `/linkedin-comments` | DELETE | Delete a comment |
 | `/linkedin-reshare` | POST | Reshare an existing post |
 | `/linkedin-mentionables` | GET | List mentionable people (paid plans) |
+| `/linkedin-person-lookup` | GET | Mention token from a public profile link (paid plans and trials, needs a connected LinkedIn Page, 20/day) |
 
 ### Webhooks
 

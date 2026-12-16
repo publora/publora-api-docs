@@ -2,7 +2,7 @@
 
 List the LinkedIn members you can @mention — a per-user directory of people whose **native member ids** Publora has captured from engagement on your connected company pages. Each entry includes a ready-to-paste `mention` token for [create-post](create-post.md) content, [comment](linkedin-comments.md) messages, or [reshare commentary](linkedin-reshare.md).
 
-Why this exists: person mentions require LinkedIn's native member id (e.g. `Dk968RHxiO`), which cannot be derived from a linkedin.com profile URL. This directory is where Publora surfaces every native id it has seen for you. See the [LinkedIn Mentions Guide](../guides/linkedin-mentions.md) for the full id explanation and name-matching rules.
+Why this exists: person mentions require LinkedIn's native member id (e.g. `Dk968RHxiO`), which is not visible on linkedin.com. This directory lists the native ids Publora captured from engagement. To mention someone who is not in it, use the [person lookup](linkedin-person-lookup.md) with their public profile link. See the [LinkedIn Mentions Guide](../guides/linkedin-mentions.md) for the full id explanation and name-matching rules.
 
 > **Paid plans only.** Free plans receive a `403 UPGRADE_REQUIRED` error (see [Errors](#errors)).
 
@@ -93,7 +93,7 @@ The directory is populated **automatically** — there is no endpoint to add peo
 - Engagement on **personal-profile posts is not capturable** — LinkedIn restricts the required scope. Only company-page engagement feeds the directory.
 - Placeholder/unresolved actors (entries LinkedIn returns without a resolvable member) are skipped.
 
-There is **no way to add an arbitrary person by profile URL** — the `ACoAA…` web-profile ids visible on linkedin.com cannot be converted to native ids. See [Finding LinkedIn URNs](../guides/linkedin-mentions.md#finding-linkedin-urns) for the full explanation of native vs web-profile ids.
+You cannot add people to this directory by profile URL. To get a mention token from a public `linkedin.com/in/<name>` link, use the [LinkedIn Person Lookup](linkedin-person-lookup.md). The `ACoAA…` web-profile ids visible on linkedin.com cannot be converted to native ids. See [Finding LinkedIn URNs](../guides/linkedin-mentions.md#finding-linkedin-urns) for the full explanation of native vs web-profile ids.
 
 ## MCP Tool
 
@@ -112,6 +112,7 @@ The same directory is available to MCP clients as the `linkedin_list_mentionable
 
 ## Related
 
+- [LinkedIn Person Lookup](linkedin-person-lookup.md) — get a mention token from a public profile link
 - [LinkedIn Mentions Guide](../guides/linkedin-mentions.md) — mention syntax, native vs web-profile ids, name matching
 - [LinkedIn Comments](linkedin-comments.md) — mention people in comments
 - [LinkedIn Reshare](linkedin-reshare.md) — mention people in reshare commentary

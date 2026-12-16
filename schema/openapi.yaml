@@ -3129,6 +3129,48 @@ components:
             `FUTURE_SCHEDULE_REQUIRED`. Use it to choose a later scheduled time.
           example: "2026-03-01T14:02:11.412Z"
 
+    LinkedInPersonLookupAllowance:
+      type: object
+      description: Daily person lookup allowance of one LinkedIn account.
+      properties:
+        limit:
+          type: integer
+          example: 20
+        remaining:
+          type: integer
+          example: 19
+        resetAt:
+          type: string
+          format: date-time
+          example: "2026-12-10T00:00:00.000Z"
+
+    LinkedInPersonLookupError:
+      type: object
+      description: |
+        Error shape of `GET /linkedin-person-lookup`. Unlike the general `Error`,
+        `error` holds the stable code and `message` the text. `allowance` is
+        present when the daily allowance is spent.
+      required: [error, message]
+      properties:
+        error:
+          type: string
+          description: Stable machine-readable code. Match on this value.
+          example: "LINKEDIN_PERSON_NOT_FOUND"
+        message:
+          type: string
+          description: Human-readable explanation. Do not match on this string.
+          example: "LinkedIn did not find this profile. The link may be outdated, or the profile may be hidden by its privacy settings."
+        retryAfter:
+          oneOf:
+            - type: integer
+            - type: string
+          description: |
+            Repeats the `Retry-After` header when it is sent: an integer number of
+            seconds when Publora sets it, LinkedIn's own header value on a LinkedIn 5xx.
+          example: 60
+        allowance:
+          $ref: "#/components/schemas/LinkedInPersonLookupAllowance"
+
     MediaUrlRateLimitError:
       type: object
       required: [error, code, retryAfterSec]
@@ -7248,6 +7290,139 @@ paths:
                 upgradeRequired:
                   value: { "error": "The mentionable-people directory is available on paid plans — upgrade to access it", "code": "UPGRADE_REQUIRED" }
 
+  /linkedin-person-lookup:
+    parameters:
+      - $ref: "#/components/parameters/XPubloraClient"
+    get:
+      summary: Look up a LinkedIn person by profile link
+      description: "Resolve a public LinkedIn profile link to a mention token through the account's own connected LinkedIn Page. Requires a paid plan or trial. Each LinkedIn account has 20 lookups per UTC day; cached answers are free. Lookup failures carry the stable code in `error` and the text in `message`."
+      operationId: lookupLinkedInPerson
+      tags:
+        - LinkedIn Analytics
+      parameters:
+        - name: platformId
+          in: query
+          required: true
+          description: "LinkedIn channel that will publish: the Page, or the profile of the member who connected it"
+          schema:
+            type: string
+            example: "linkedin-ABC123"
+        - name: profileUrl
+          in: query
+          required: true
+          description: "Public profile link, linkedin.com/in/<name>. Links with an internal id (/in/ACoA…) are refused."
+          schema:
+            type: string
+            example: "https://www.linkedin.com/in/ada-lovelace/"
+      responses:
+        "200":
+          description: Resolved person and the remaining daily allowance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  person:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "Ada_1-x"
+                      urn:
+                        type: string
+                        example: "urn:li:person:Ada_1-x"
+                      name:
+                        type: string
+                        nullable: true
+                        example: "Ada Lovelace"
+                      mention:
+                        type: string
+                        nullable: true
+                        description: "Mention token for post text; null when LinkedIn does not share a usable name"
+                        example: "@{urn:li:person:Ada_1-x|Ada Lovelace}"
+                  allowance:
+                    $ref: "#/components/schemas/LinkedInPersonLookupAllowance"
+        "400":
+          description: "LINKEDIN_PROFILE_URL_INVALID, OPAQUE_PROFILE_URL or LINKEDIN_LOOKUP_CHANNEL_REQUIRED in the lookup error shape; an error raised while the API key is checked keeps the general error shape"
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/LinkedInPersonLookupError"
+                  - $ref: "#/components/schemas/Error"
+        "401":
+          description: "LINKEDIN_TOKEN_EXPIRED in the lookup error shape, or an invalid API key in the general error shape"
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/LinkedInPersonLookupError"
+                  - $ref: "#/components/schemas/Error"
+        "402":
+          description: "CHANNEL_CAPACITY_PAYMENT_PENDING"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPersonLookupError"
+        "403":
+          description: "PAID_PLAN_REQUIRED, NO_PAGE_AVAILABLE, NOT_PAGE_ADMIN, PAGE_RECONNECT_REQUIRED, CHANNEL_RECONNECT_REQUIRED or CONNECTION_READ_ONLY in the lookup error shape; API access not enabled or a read-only key (MCP_READ_ONLY) in the general error shape"
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/LinkedInPersonLookupError"
+                  - $ref: "#/components/schemas/Error"
+        "404":
+          description: "LINKEDIN_PERSON_NOT_FOUND or LINKEDIN_CONNECTION_NOT_FOUND"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPersonLookupError"
+        "429":
+          description: "LINKEDIN_RATE_LIMITED in the lookup error shape: the daily allowance is spent (the body carries allowance), or LinkedIn limited the request (the lookup is given back). An API key rate limit such as API_KEY_AUTH_RATE_LIMITED keeps the general error shape"
+          headers:
+            Retry-After:
+              $ref: "#/components/headers/RetryAfter"
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/LinkedInPersonLookupError"
+                  - $ref: "#/components/schemas/Error"
+        "503":
+          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE: the allowance could not be checked (Retry-After: 60; LinkedIn is not called and the lookup is not charged), or LinkedIn itself answered 503 (the lookup is given back)"
+          headers:
+            Retry-After:
+              description: "60 when the allowance could not be checked; LinkedIn's own value when LinkedIn answered 503."
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPersonLookupError"
+        "504":
+          description: "LINKEDIN_REQUEST_TIMEOUT: the request deadline passed (a lookup that timed out waiting for LinkedIn is given back); LINKEDIN_TEMPORARILY_UNAVAILABLE when LinkedIn itself answered 504"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LinkedInPersonLookupError"
+        "5XX":
+          description: "LINKEDIN_TEMPORARILY_UNAVAILABLE in the lookup error shape: LinkedIn failed (its own 5xx status) or could not be reached, or the lookup could not be completed (502); a failed LinkedIn request gives the lookup back. A server error raised while the API key is checked keeps the general error shape"
+          headers:
+            Retry-After:
+              description: Sent when LinkedIn supplied one; repeats LinkedIn's value.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/LinkedInPersonLookupError"
+                  - $ref: "#/components/schemas/Error"
+
   /list-posts:
     parameters:
       - $ref: "#/components/parameters/XPubloraClient"
@@ -7860,7 +8035,7 @@ paths:
                 message:
                   type: string
                   description: "Required string; may be empty with imageUrl. Raw comment input (max 10000 characters); after mention conversion, the sent text is limited to 1250 characters. Supports @{urn:li:person:ID|Name} and organization mentions."
-                  example: "Great insights @{urn:li:person:ACoAABcD1234EfG|Jane Smith}! Thanks for sharing."
+                  example: "Great insights @{urn:li:person:Dk968RHxiO|Jane Smith}! Thanks for sharing."
                 platformId:
                   type: string
                   description: "LinkedIn connection ID"

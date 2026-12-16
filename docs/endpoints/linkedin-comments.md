@@ -236,7 +236,7 @@ const response = await fetch('https://api.publora.com/api/v1/linkedin-comments',
   },
   body: JSON.stringify({
     postedId: 'urn:li:share:7123456789012345678',
-    message: 'Great point @{urn:li:person:ACoAABcD1234EfG|Jane Smith}! Totally agree.',
+    message: 'Great point @{urn:li:person:Dk968RHxiO|Jane Smith}! Totally agree.',
     platformId: 'linkedin-Tz9W5i6ZYG'
   })
 });

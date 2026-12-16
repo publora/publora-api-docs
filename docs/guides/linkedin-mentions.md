@@ -12,7 +12,7 @@ Publora supports @mentioning both LinkedIn members (people) and organizations (c
 - LinkedIn account connected via Publora dashboard
 - LinkedIn URN of the person or company to mention (see [Finding LinkedIn URNs](#finding-linkedin-urns))
 
-> **Important:** Person mentions must use LinkedIn's **native member id** — the short id LinkedIn returns to Publora (e.g. `Dk968RHxiO`). The long `ACoAA…` ids you see in linkedin.com profile URLs and page source are **web-profile ids and do not work**: Publora rejects them with a `400` error. See [Finding LinkedIn URNs](#finding-linkedin-urns) and [Troubleshooting](#troubleshooting).
+> **Important:** Person mentions must use LinkedIn's **native member id** — the short id LinkedIn returns to Publora (e.g. `Dk968RHxiO`). The long `ACoAA…` ids you see in some linkedin.com profile URLs and in page source are **web-profile ids and do not work**: Publora rejects them with a `400` error. See [Finding LinkedIn URNs](#finding-linkedin-urns) and [Troubleshooting](#troubleshooting).
 
 ## Mention Syntax
 
@@ -142,19 +142,48 @@ const response = await fetch('https://api.publora.com/api/v1/create-post', {
 
 ## Who Can I Mention?
 
-In practice, the people you can mention fall into two groups:
+The people you can mention fall into three groups:
 
 1. **Your own connected accounts** — every LinkedIn connection's native id is in its `platformId` (see [Finding LinkedIn URNs](#finding-linkedin-urns) below).
 2. **People who engaged with your connected company pages** — when comments or reactions are read on a company-page post (in the Publora app or via the API), Publora automatically captures each engaging member's native id into a per-user **mentionable-people directory**. No manual step is needed, and no extra LinkedIn calls are made. Engagement on personal-profile posts is not capturable (LinkedIn restricts the required scope).
+3. **Anyone whose public profile link LinkedIn resolves** — pass a `linkedin.com/in/<name>` link to the [person lookup](../endpoints/linkedin-person-lookup.md) and get a ready `mention` token. It needs a connected LinkedIn Page (see [Look up a person by profile link](#look-up-a-person-by-profile-link)).
 
-The recommended way to discover mentionable people is the [`GET /linkedin-mentionables`](../endpoints/linkedin-mentionables.md) endpoint (or the `linkedin_list_mentionables` MCP tool — both paid-plan only). It supports name search and returns a ready-to-paste `mention` token for each person:
+To list the people from group 2, use the [`GET /linkedin-mentionables`](../endpoints/linkedin-mentionables.md) endpoint (or the `linkedin_list_mentionables` MCP tool — both paid-plan only). It supports name search and returns a ready-to-paste `mention` token for each person:
 
 ```bash
 curl "https://api.publora.com/api/v1/linkedin-mentionables?q=daria" \
   -H "x-publora-key: YOUR_API_KEY"
 ```
 
-Anyone outside these two groups — e.g. a person you only know from a linkedin.com profile URL — cannot be mentioned, because their native id is not obtainable (see the honest limitation under [Finding LinkedIn URNs](#finding-linkedin-urns)).
+### Look Up a Person by Profile Link
+
+```bash
+curl -G "https://api.publora.com/api/v1/linkedin-person-lookup" \
+  -H "x-publora-key: YOUR_API_KEY" \
+  --data-urlencode "platformId=linkedin-ABC123" \
+  --data-urlencode "profileUrl=https://www.linkedin.com/in/ada-lovelace/"
+```
+
+```json
+{
+  "success": true,
+  "person": {
+    "id": "Ada_1-x",
+    "urn": "urn:li:person:Ada_1-x",
+    "name": "Ada Lovelace",
+    "mention": "@{urn:li:person:Ada_1-x|Ada Lovelace}"
+  },
+  "allowance": { "limit": 20, "remaining": 19, "resetAt": "2026-12-10T00:00:00.000Z" }
+}
+```
+
+Paste `person.mention` into the post text exactly as returned.
+
+- **Personal accounts** need a paid plan or trial and their own connected LinkedIn Page. Look up and publish from that Page, or from the profile of the member who connected it. Each LinkedIn account has 20 lookups per UTC day.
+- **Agency Workspaces** use `POST /company/linkedin-person-lookup` with any Page of the Workspace and have no Publora daily allowance.
+- There is no MCP tool for this lookup yet.
+
+See [LinkedIn Person Lookup](../endpoints/linkedin-person-lookup.md) for both contracts and all error codes.
 
 ## Finding LinkedIn URNs
 
@@ -174,8 +203,9 @@ Where to get native member ids:
 - **Your own connected accounts:** the [platform-connections](../endpoints/platform-connections.md) endpoint returns each LinkedIn connection's `platformId` (e.g. `linkedin-Dk968RHxiO`). Strip the `linkedin-` prefix — the remainder is that member's native id.
 - **Actor ids returned by Publora's LinkedIn APIs:** endpoints such as [comments](../endpoints/linkedin-comments.md), [reactions](../endpoints/linkedin-reactions.md), and [feed retrieval](../endpoints/linkedin-feed-retrieval.md) return `urn:li:person:…` actor URNs in their responses. The id inside those URNs is the native form and can be used directly.
 - **The mentionable-people directory:** [`GET /linkedin-mentionables`](../endpoints/linkedin-mentionables.md) lists every native id Publora has captured for you, searchable by name and with a ready-to-paste `mention` token per person (see [Who Can I Mention?](#who-can-i-mention)).
+- **A public profile link:** the [person lookup](../endpoints/linkedin-person-lookup.md) resolves `linkedin.com/in/<name>` to the native id and a `mention` token through your connected LinkedIn Page.
 
-> **Honest limitation:** There is **no public API to look up an arbitrary member's native id.** You can reliably mention people whose ids you obtained through Publora or LinkedIn API surfaces (your connections, actors on posts/comments you retrieved) — **not** people you found via a linkedin.com profile URL. The `ACoAA…` id visible in profile URLs and page source cannot be converted to a native id.
+> **Honest limitation:** The lookup needs a connected LinkedIn Page and a **public** profile link. The `ACoAA…` id from page source or an `/in/ACoAA…` link cannot be converted to a native id; open the profile and copy its public link instead. LinkedIn may not resolve outdated links or profiles hidden by privacy settings, and there is no search by name.
 
 ### Organization URN
 
@@ -245,7 +275,8 @@ After posting, check your LinkedIn post to ensure:
 
 ## Related Guides
 
-- [LinkedIn Mentionables](../endpoints/linkedin-mentionables.md) - List the people you can mention
+- [LinkedIn Person Lookup](../endpoints/linkedin-person-lookup.md) - Get a mention token from a profile link
+- [LinkedIn Mentionables](../endpoints/linkedin-mentionables.md) - List people who engaged with your Pages
 - [LinkedIn Comments](linkedin-comments.md) - Comment on posts
 - [LinkedIn Reshare](../endpoints/linkedin-reshare.md) - Reshare posts with mention-capable commentary
 - [LinkedIn Reactions](linkedin-reactions.md) - Like and react to posts

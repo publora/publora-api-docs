@@ -2,6 +2,15 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## 2026-12-16
+
+### LinkedIn person lookup by profile link
+
+- **Affected surface:** new `GET /linkedin-person-lookup` (personal accounts) and `POST /company/linkedin-person-lookup` (Agency Workspaces). No MCP tool yet.
+- **Tag:** Additive.
+- **Change:** A public `linkedin.com/in/<name>` link resolves to a ready mention token through a connected LinkedIn Page. Personal accounts need a paid plan or trial and their own Page, and have 20 lookups per UTC day for each LinkedIn account. See [LinkedIn Person Lookup](endpoints/linkedin-person-lookup.md). The [mentions guide](guides/linkedin-mentions.md) no longer says that people known only by a profile link cannot be mentioned.
+- **Migration action:** None for existing mentions. When a personal account schedules a LinkedIn post that mentions a looked-up person, handle `400` with `NO_PAGE_AVAILABLE`, `NOT_PAGE_ADMIN`, `CHANNEL_RECONNECT_REQUIRED` or `LINKEDIN_MENTION_RESELECT_REQUIRED` in `validation.errors[].code`.
+
 ## 2026-12-14
 
 ### Instagram and TikTok MCP connections and optional post checks

@@ -257,13 +257,13 @@ asyncio.run(schedule_post())
 You can @mention people and companies in LinkedIn posts using this syntax in your content:
 
 ```text
-@{urn:li:person:ACoAABcD1234EfG|Serge Bulaev}           # Mention a person
+@{urn:li:person:Dk968RHxiO|Serge Bulaev}           # Mention a person
 @{urn:li:organization:107107343|Acme Corp Inc}  # Mention a company
 ```
 
 **Example:**
 ```text
-"Great insights from @{urn:li:person:ACoAABcD1234EfG|Serge Bulaev} at @{urn:li:organization:107107343|Creative Content Crafts Inc}!"
+"Great insights from @{urn:li:person:Dk968RHxiO|Serge Bulaev} at @{urn:li:organization:107107343|Creative Content Crafts Inc}!"
 ```
 
 **Important:** The display name must exactly match the LinkedIn profile name (case-sensitive), including company suffixes like "Inc", "LLC", etc.
@@ -1078,7 +1078,7 @@ For an image-only comment, supply `message: ""` and a non-blank `imageUrl`. The 
 "Comment 'Great insights!' on this LinkedIn post"
 "Post a comment on my latest LinkedIn update"
 "Reply to this comment with 'Thanks for sharing!'"
-"Comment on this post mentioning @{urn:li:person:ACoAABcD1234EfG|Jane Smith}"
+"Comment on this post mentioning @{urn:li:person:Dk968RHxiO|Jane Smith}"
 ```
 
 **Python example:**
@@ -1235,7 +1235,7 @@ async def list_mentionables():
 }
 ```
 
-`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL.
+`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL. To get a mention token from a public profile link, use the REST [person lookup](../endpoints/linkedin-person-lookup.md); it has no MCP tool yet.
 
 ---
 
