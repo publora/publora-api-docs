@@ -181,7 +181,7 @@ Paste `person.mention` into the post text exactly as returned.
 
 - **Personal accounts** need a paid plan or trial and their own connected LinkedIn Page. Look up and publish from that Page, or from the profile of the member who connected it. Each LinkedIn account has 20 lookups per UTC day.
 - **Agency Workspaces** use `POST /company/linkedin-person-lookup` with any Page of the Workspace and have no Publora daily allowance.
-- There is no MCP tool for this lookup yet.
+- Over MCP, use `linkedin_person_lookup` (personal accounts) or `company_linkedin_person_lookup` (Agency Workspaces); see the [MCP tools reference](../mcp/tools-reference.md#linkedin_person_lookup).
 
 See [LinkedIn Person Lookup](../endpoints/linkedin-person-lookup.md) for both contracts and all error codes.
 

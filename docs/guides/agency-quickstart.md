@@ -24,7 +24,7 @@ client review → schedule → result and recovery.
 
 The key is the member's own Publora API key. A personal key never grants Owner
 authority. MCP clients read current tool schemas from `tools/list`; the
-[MCP tools reference](../mcp/tools-reference.md#company-tools-52) lists all
+[MCP tools reference](../mcp/tools-reference.md#company-tools-53) lists all
 Company tools.
 
 ## 1. Pick the Agency and the client Workspace
@@ -211,4 +211,4 @@ tools.
 - [Agency LinkedIn Page reshares](agency-linkedin-reshares.md)
 - [Agency LinkedIn Page reads](agency-linkedin-page-reads.md)
 - [Agency webhooks](agency-webhooks.md)
-- [MCP tools reference](../mcp/tools-reference.md#company-tools-52)
+- [MCP tools reference](../mcp/tools-reference.md#company-tools-53)

@@ -206,4 +206,4 @@ Errors use the Company envelope `{ "success": false, "code": "...", "message": "
 | 504 `LINKEDIN_REQUEST_TIMEOUT` | The LinkedIn read deadline elapsed | Retry with backoff. |
 
 See also [Agency LinkedIn Page reshares](agency-linkedin-reshares.md) and
-[Company MCP tools](../mcp/tools-reference.md#company-tools-52).
+[Company MCP tools](../mcp/tools-reference.md#company-tools-53).

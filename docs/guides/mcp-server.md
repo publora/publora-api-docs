@@ -141,7 +141,7 @@ MCP servers don't conflict -- Claude loads all servers and merges their tools. E
 
 ## Available Tools
 
-Publora exposes personal and Company tools. The tables below list the personal tools. The [52 `company_*` tools](../mcp/tools-reference.md#company-tools-52) cover Agency client work and permitted Company account administration; the [Agency quickstart](agency-quickstart.md) shows the client post flow. Access follows the current account type and role.
+Publora exposes personal and Company tools. The tables below list the personal tools. The [53 `company_*` tools](../mcp/tools-reference.md#company-tools-53) cover Agency client work and permitted Company account administration; the [Agency quickstart](agency-quickstart.md) shows the client post flow. Access follows the current account type and role.
 
 ### Posts
 
@@ -187,6 +187,7 @@ Publora exposes personal and Company tools. The tables below list the personal t
 | `linkedin_delete_comment` | Delete a comment from a LinkedIn post |
 | `linkedin_create_reshare` | Reshare a LinkedIn post, optionally with commentary and visibility settings |
 | `linkedin_list_mentionables` | List mentionable LinkedIn people with ready-to-paste mention tokens (paid plans) |
+| `linkedin_person_lookup` | Turn a public LinkedIn profile link into a mention token through your own LinkedIn Page (paid plans and trials, 20 per day) |
 
 > The two statistics tools need a plan with analytics (Pro, or a legacy Premium plan). LinkedIn **analytics/followers/profile-summary** endpoints are **not** MCP tools — use the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml). LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are implemented but disabled pending LinkedIn's `r_member_social` approval.
 
