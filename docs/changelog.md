@@ -2,6 +2,15 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## 2026-12-21
+
+### MCP tools for LinkedIn person lookup
+
+- **Affected surface:** new MCP tools `linkedin_person_lookup` (personal accounts) and `company_linkedin_person_lookup` (Agency Workspaces). The general server lists 75 tools: 22 personal and 53 Company.
+- **Tag:** Additive.
+- **Change:** Both tools call the existing [LinkedIn Person Lookup](endpoints/linkedin-person-lookup.md) endpoints with the same plan, Page and daily-allowance rules. `linkedin_person_lookup` is annotated as not idempotent: a profile LinkedIn did not find still spends a lookup. The reference also documents [`linkedin_company_lookup`](mcp/tools-reference.md#linkedin_company_lookup), which was already live and is counted among the 22 personal tools.
+- **Migration action:** Refresh the client's tool catalogue.
+
 ## 2026-12-16
 
 ### LinkedIn person lookup by profile link
@@ -182,7 +191,7 @@ Direct Post continues to use `video.publish`.
 - **Affected surface:** the 13 Company MCP dispatchers are replaced by 48 independently exposed operations (20 personal / 68 total tools).
 - **Tag:** Breaking MCP names and argument envelopes; personal contracts, Company REST endpoints and OAuth are unchanged.
 - **Change:** Each operation has a specific schema, description and effect annotations. Arguments move out of `command`; choose the operation by its tool name instead of `action`.
-- **Migration action:** Refresh the client's tool catalogue. Follow the [Company tool reference](mcp/tools-reference.md#company-tools-52); do not send the old wrappers.
+- **Migration action:** Refresh the client's tool catalogue. Follow the [Company tool reference](mcp/tools-reference.md#company-tools-53); do not send the old wrappers.
 
 ## 2026-10-22
 

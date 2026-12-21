@@ -18,7 +18,7 @@ With `mediaUrls`, you can set `mediaType` to `image` or `video` to check every f
 
 ## General server
 
-The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools-52), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Mastodon and Bluesky analytics are available as `post_stats` and `profile_stats`; LinkedIn analytics is available via the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml), not MCP. Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](../guides/agency-quickstart.md). See the note under `update_post` for the Agency single first-comment contract.
+The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools-53), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Mastodon and Bluesky analytics are available as `post_stats` and `profile_stats`; LinkedIn analytics is available via the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml), not MCP. Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](../guides/agency-quickstart.md). See the note under `update_post` for the Agency single first-comment contract.
 
 > **Note:** Most tools return the backend API object. `list_connections` deliberately wraps the backend list as `{ "connections": [...] }` for MCP structured content. `list_posts` also supports a `concise` mode that truncates content previews and adds response-format metadata.
 
@@ -1235,11 +1235,130 @@ async def list_mentionables():
 }
 ```
 
-`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL. To get a mention token from a public profile link, use the REST [person lookup](../endpoints/linkedin-person-lookup.md); it has no MCP tool yet.
+`source` is `comment` or `reaction` (the most recent engagement wins). `mention` is `null` when no usable name is stored. The directory fills automatically when company-page engagement is read — there is no way to add a person manually or by profile URL. To get a mention token from a public profile link, use [`linkedin_person_lookup`](#linkedin_person_lookup).
 
 ---
 
-## Company Tools (52)
+## LinkedIn Person Lookup Tool
+
+### linkedin_person_lookup
+
+Turn a public LinkedIn profile link (`linkedin.com/in/<name>`) into a ready-to-paste @mention token for a LinkedIn post. The person does not have to be your connection or to have engaged with your content. The lookup runs through your own connected LinkedIn Page: use the Page's connection, or the personal profile of the member who connected that Page. **Paid plans and trials only.** Each LinkedIn account has 20 lookups per UTC day, shared with the editor and the REST API. The full contract is [LinkedIn Person Lookup](../endpoints/linkedin-person-lookup.md).
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `platformId` | string | Yes | LinkedIn channel from `list_connections`: your Page, or the profile of the member who connected it |
+| `profileUrl` | string | Yes | Public profile link, e.g. `https://www.linkedin.com/in/ada-lovelace/` (up to 500 characters). Links with an internal id (`/in/ACoA…`) are refused |
+
+**Example prompts:**
+
+```text
+"Mention https://www.linkedin.com/in/ada-lovelace/ in my LinkedIn post"
+"Get the mention token for this LinkedIn profile link"
+```
+
+**Python example:**
+
+```python
+async def lookup_person():
+    headers = {"Authorization": "Bearer sk_YOUR_API_KEY"}
+
+    async with streamablehttp_client("https://mcp.publora.com", headers=headers) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            result = await session.call_tool("linkedin_person_lookup", {
+                "platformId": "linkedin-XxxYyy",
+                "profileUrl": "https://www.linkedin.com/in/ada-lovelace/"
+            })
+            print(result.content[0].text)
+```
+
+**Response example:**
+
+```json
+{
+  "success": true,
+  "person": {
+    "id": "Ada_1-x",
+    "urn": "urn:li:person:Ada_1-x",
+    "name": "Ada Lovelace",
+    "mention": "@{urn:li:person:Ada_1-x|Ada Lovelace}"
+  },
+  "allowance": { "limit": 20, "remaining": 19, "resetAt": "2026-12-10T00:00:00.000Z" }
+}
+```
+
+- Paste `person.mention` into LinkedIn post text exactly as returned. It is not for comments or other platforms. `mention` is `null` when the person cannot be mentioned; never build a token yourself.
+- A cached answer (one hour) is free. A profile LinkedIn did not find (`LINKEDIN_PERSON_NOT_FOUND`) still spends a lookup, so do not repeat it. The tool is annotated as not idempotent for this reason.
+- `PAID_PLAN_REQUIRED`, `NO_PAGE_AVAILABLE`, `NOT_PAGE_ADMIN`, `PAGE_RECONNECT_REQUIRED` and `CHANNEL_RECONNECT_REQUIRED` need an action from the user. On `LINKEDIN_RATE_LIMITED`, wait for the `retryAfter` seconds in the error body.
+- Agency Workspaces use [`company_linkedin_person_lookup`](#company-tools-53) with a `connectionId` from `company_list_channels`; it has no Publora daily allowance.
+
+---
+
+## LinkedIn Company Lookup Tool
+
+### linkedin_company_lookup
+
+Turn a LinkedIn company, showcase or school page link into a ready-to-paste @mention token for the organization. Any LinkedIn channel of your account can run the lookup; it does not need a LinkedIn Page. Each account has 30 uncached lookups per minute, shared with the editor and the REST API; cached answers are free.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `platformId` | string | Yes | LinkedIn channel from `list_connections` |
+| `company` | string | Yes | Page link, e.g. `https://www.linkedin.com/company/microsoft/`, or the name from the link, e.g. `microsoft`. A numeric organization ID also works |
+
+**Example prompts:**
+
+```text
+"Mention https://www.linkedin.com/company/microsoft/ in my LinkedIn post"
+"Get the LinkedIn mention token for Microsoft"
+```
+
+**Python example:**
+
+```python
+async def lookup_company():
+    headers = {"Authorization": "Bearer sk_YOUR_API_KEY"}
+
+    async with streamablehttp_client("https://mcp.publora.com", headers=headers) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            result = await session.call_tool("linkedin_company_lookup", {
+                "platformId": "linkedin-XxxYyy",
+                "company": "https://www.linkedin.com/company/microsoft/"
+            })
+            print(result.content[0].text)
+```
+
+**Response example:**
+
+```json
+{
+  "success": true,
+  "company": {
+    "id": "1035",
+    "urn": "urn:li:organization:1035",
+    "name": "Microsoft",
+    "vanityName": "microsoft",
+    "logoUrl": null,
+    "mention": "@{urn:li:organization:1035|Microsoft}"
+  }
+}
+```
+
+- Paste `company.mention` exactly as returned into LinkedIn post text or a [`linkedin_create_comment`](#linkedin_create_comment) message. In a post for several networks, publish the mention as a separate LinkedIn post.
+- `mention` is `null` when LinkedIn gives no display name that fits the mention syntax; never build a token yourself. `logoUrl` is `null` when the logo is unavailable.
+- `LINKEDIN_COMPANY_NOT_FOUND` (404) means no page matches the link. `LINKEDIN_COMPANY_INPUT_INVALID` (400) means the input is not a company, showcase or school page link or its name.
+- On `LINKEDIN_TOKEN_EXPIRED` (401) or `LINKEDIN_INSUFFICIENT_SCOPE` (403), ask the user to reconnect the channel. On `LINKEDIN_RATE_LIMITED` (429), wait for the `retryAfter` seconds in the error body.
+
+---
+
+## Company Tools (53)
 
 The general server offers Company operations alongside personal tools. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
 
@@ -1270,6 +1389,7 @@ Arguments are top-level: there is no `command` wrapper or `action` selector. For
 | `company_get_linkedin_page_posts_batch` | Read up to 50 known published posts of one connected LinkedIn Company Page, optionally with comment and reaction summaries (read-only) |
 | `company_list_linkedin_page_post_comments` | List top-level comments on one published LinkedIn Company Page post (read-only) |
 | `company_list_linkedin_page_post_reactions` | List reactions on one published LinkedIn Company Page post (read-only) |
+| `company_linkedin_person_lookup` | Find a person by a public LinkedIn profile link and get a ready mention token for a LinkedIn post, through a Page of the same Workspace ([contract](../endpoints/linkedin-person-lookup.md#agency-workspaces)) |
 | `company_generate_connection_link` | Generate or reuse a private Workspace link for connecting client channels |
 | `company_rotate_connection_link` | Replace a Workspace's private channel connection link, invalidating the previous URL |
 | `company_revoke_connection_link` | Revoke the Workspace's client channel connection link |
