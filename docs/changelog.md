@@ -8,7 +8,7 @@ This page records externally relevant REST and MCP contract changes. Dates are d
 
 - **Affected surface:** new MCP tools `linkedin_person_lookup` (personal accounts) and `company_linkedin_person_lookup` (Agency Workspaces). The general server lists 75 tools: 22 personal and 53 Company.
 - **Tag:** Additive.
-- **Change:** Both tools call the existing [LinkedIn Person Lookup](endpoints/linkedin-person-lookup.md) endpoints with the same plan, Page and daily-allowance rules. `linkedin_person_lookup` is annotated as not idempotent: a profile LinkedIn did not find still spends a lookup.
+- **Change:** Both tools call the existing [LinkedIn Person Lookup](endpoints/linkedin-person-lookup.md) endpoints with the same plan, Page and daily-allowance rules. `linkedin_person_lookup` is annotated as not idempotent: a profile LinkedIn did not find still spends a lookup. The reference also documents [`linkedin_company_lookup`](mcp/tools-reference.md#linkedin_company_lookup), which was already live and is counted among the 22 personal tools.
 - **Migration action:** Refresh the client's tool catalogue.
 
 ## 2026-12-16

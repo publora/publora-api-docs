@@ -1298,6 +1298,66 @@ async def lookup_person():
 
 ---
 
+## LinkedIn Company Lookup Tool
+
+### linkedin_company_lookup
+
+Turn a LinkedIn company, showcase or school page link into a ready-to-paste @mention token for the organization. Any LinkedIn channel of your account can run the lookup; it does not need a LinkedIn Page. Each account has 30 uncached lookups per minute, shared with the editor and the REST API; cached answers are free.
+
+**Parameters:**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `platformId` | string | Yes | LinkedIn channel from `list_connections` |
+| `company` | string | Yes | Page link, e.g. `https://www.linkedin.com/company/microsoft/`, or the name from the link, e.g. `microsoft`. A numeric organization ID also works |
+
+**Example prompts:**
+
+```text
+"Mention https://www.linkedin.com/company/microsoft/ in my LinkedIn post"
+"Get the LinkedIn mention token for Microsoft"
+```
+
+**Python example:**
+
+```python
+async def lookup_company():
+    headers = {"Authorization": "Bearer sk_YOUR_API_KEY"}
+
+    async with streamablehttp_client("https://mcp.publora.com", headers=headers) as (read, write, _):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            result = await session.call_tool("linkedin_company_lookup", {
+                "platformId": "linkedin-XxxYyy",
+                "company": "https://www.linkedin.com/company/microsoft/"
+            })
+            print(result.content[0].text)
+```
+
+**Response example:**
+
+```json
+{
+  "success": true,
+  "company": {
+    "id": "1035",
+    "urn": "urn:li:organization:1035",
+    "name": "Microsoft",
+    "vanityName": "microsoft",
+    "logoUrl": null,
+    "mention": "@{urn:li:organization:1035|Microsoft}"
+  }
+}
+```
+
+- Paste `company.mention` exactly as returned into LinkedIn post text or a [`linkedin_create_comment`](#linkedin_create_comment) message. In a post for several networks, publish the mention as a separate LinkedIn post.
+- `mention` is `null` when LinkedIn gives no display name that fits the mention syntax; never build a token yourself. `logoUrl` is `null` when the logo is unavailable.
+- `LINKEDIN_COMPANY_NOT_FOUND` (404) means no page matches the link. `LINKEDIN_COMPANY_INPUT_INVALID` (400) means the input is not a company, showcase or school page link or its name.
+- On `LINKEDIN_TOKEN_EXPIRED` (401) or `LINKEDIN_INSUFFICIENT_SCOPE` (403), ask the user to reconnect the channel. On `LINKEDIN_RATE_LIMITED` (429), wait for the `retryAfter` seconds in the error body.
+
+---
+
 ## Company Tools (53)
 
 The general server offers Company operations alongside personal tools. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
