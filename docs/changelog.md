@@ -2,6 +2,15 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## 2026-12-22
+
+### LinkedIn comment mentions publish the bare name
+
+- **Affected surface:** `POST /linkedin-comments` and the MCP tool `linkedin_create_comment`.
+- **Tag:** Behaviour change (fix).
+- **Change:** A mention token in a comment is published as the bare name, without `@`, and the link covers exactly that name. LinkedIn dropped comment mentions whose linked text started with `@`, so they appeared as plain text. The returned comment `message` now reads `Jane Smith` instead of `@Jane Smith`. Post mentions are unchanged. See [Mentions in Comments](endpoints/linkedin-comments.md#mentions-in-comments).
+- **Migration action:** Clients that compare the returned comment text with their own rendering should expect the name without `@`.
+
 ## 2026-12-21
 
 ### MCP tools for LinkedIn person lookup

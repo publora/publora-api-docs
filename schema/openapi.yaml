@@ -8009,6 +8009,8 @@ paths:
         The message string is required but may be empty with a non-blank imageUrl.
         Empty or whitespace-only text without an image returns HTTP 400.
         Supports @mentions using @{urn:li:person:ID|Name} or @{urn:li:organization:ID|Company} syntax.
+        A mention is published as the bare name, without @, linked to the member or organization;
+        the returned comment message contains that text.
       operationId: createLinkedInComment
       tags:
         - LinkedIn Analytics

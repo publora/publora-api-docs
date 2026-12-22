@@ -187,7 +187,7 @@ const response = await fetch('https://api.publora.com/api/v1/linkedin-comments',
 });
 ```
 
-**Result on LinkedIn:** `Excellent analysis @Jane Smith!` — with "Jane Smith" as a clickable profile link.
+**Result on LinkedIn:** `Excellent analysis Jane Smith!` — with "Jane Smith" as a clickable profile link. In comments the name appears without `@` (LinkedIn drops a comment mention whose linked text starts with `@`), and the response `message` returns the same text.
 
 You can also mention organizations:
 

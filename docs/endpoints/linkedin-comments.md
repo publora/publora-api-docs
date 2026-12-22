@@ -223,7 +223,7 @@ You can @mention LinkedIn members and organizations in comments using the same s
 @{urn:li:organization:ORG_ID|Company Name}    # Mention an organization
 ```
 
-Publora automatically converts this to LinkedIn's comment mention format (`message.attributes`). The mention renders as a clickable link and notifies the mentioned user.
+Publora automatically converts this to LinkedIn's comment mention format (`message.attributes`). The comment shows the display name without `@`, and that name renders as a clickable link that notifies the mentioned user. LinkedIn drops a comment mention whose linked text starts with `@`, so Publora never adds one. The `message` returned in the response is the published text, with the bare name in place of each token. A person mention can use just the first name, e.g. `@{urn:li:person:MEMBER_ID|Jane}`.
 
 ### Example with Mention
 
@@ -242,7 +242,7 @@ const response = await fetch('https://api.publora.com/api/v1/linkedin-comments',
 });
 ```
 
-**Result on LinkedIn:** `Great point @Jane Smith! Totally agree.` — with "Jane Smith" as a clickable profile link.
+**Result on LinkedIn:** `Great point Jane Smith! Totally agree.` — with "Jane Smith" as a clickable profile link. The response `message` is the same text.
 
 > **Important:** You must use a valid LinkedIn URN ID. Invalid IDs will cause LinkedIn to reject the comment with a `400` error. See the [LinkedIn Mentions Guide](../guides/linkedin-mentions.md) for how to find URN IDs.
 
