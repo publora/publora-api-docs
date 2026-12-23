@@ -2,7 +2,7 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
-## Unreleased
+## 2026-12-23
 
 ### Personal renewal access
 
