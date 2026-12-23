@@ -101,6 +101,7 @@ This Starter account has 11 of its 15 platform posts left this month (the count 
 | `snapshotAt` / `serverTime` | string | When the snapshot was taken |
 | `effectiveQuotaTime` | string | The date used to select the monthly quota period |
 | `plan` | object | `key`, `name` and `source` of the plan in effect |
+| `renewal` | object | Optional Personal renewal status with `phase`, `queueOnlyAt` and `starterAt`. See [Renewal access](#renewal-access). |
 | `features` | object | `true` or `false` for `publishing`, `apiAccess`, `mcpAccess`, `analytics` (needed by [Mastodon and Bluesky Statistics](platform-statistics.md)) and `mentionables` (needed by [LinkedIn Mentionables](linkedin-mentionables.md)) |
 | `quotas.monthlyPosts` | object | Platform posts in the monthly period: `limit`, `used`, `remaining`, `periodStart`, `periodEnd`, `resetAt` (the end of the period), `periodTimeZone`, and `connections[]` for per-connection limits |
 | `quotas.scheduledPosts` | object | Platform posts waiting to publish at a future time, against the plan's queue limit: `limit`, `used`, `remaining`. Posts sent with [`publishNow`](create-post.md#publish-now) are not counted. `resetAt` is `null`. |
@@ -113,6 +114,26 @@ This Starter account has 11 of its 15 platform posts left this month (the count 
 > **Units are platform posts.** A post to three platforms uses three from `monthlyPosts`, and three from `scheduledPosts` while it waits to publish. `limit: null` means unlimited.
 
 > **Per-connection limits.** When `quotas.monthlyPosts.scope` is `"connection"`, the limit applies to each connection separately. Read `quotas.monthlyPosts.connections[]`: each entry has `platformSelection` (the connection ID you pass to `create-post`), `used`, `limit` and `remaining`. The aggregate `remaining` is `null` in that case, which does not mean unlimited.
+
+## Renewal access
+
+After a failed automatic Personal renewal, use the two UTC timestamps in `context.renewal` to show deadlines. The clock starts at the first confirmed failure for the oldest unpaid renewal. A retry does not restart it. An older unpaid renewal can already be past a deadline when you first see it.
+
+| `phase` | When | What you can do |
+|---|---|---|
+| `grace` | First 7 days, until `queueOnlyAt` | Use the current plan as usual. |
+| `queue_only` | From `queueOnlyAt` until `starterAt` | Previously scheduled posts can publish. You can still read posts, save drafts and move scheduled posts to drafts. |
+| `starter` | After 14 days | Publish within Starter limits. The scheduler checks the existing queue as posts come due. Posts over the limits may return to drafts. |
+
+During `queue_only`, `context.features.publishing` is `false` even if quota remains. Publishing now, scheduling, editing a post that stays scheduled or creating a LinkedIn reshare can return `403 RENEWAL_PAYMENT_REQUIRED`. Ask the billing owner to review Billing. Recheck access before retrying.
+
+For posts scheduled on the paid plan, the scheduler measures the Starter scheduling horizon from the downgrade at `starterAt`. The rolling `maxScheduledDate` is for new schedules. A previously scheduled post beyond the original cutoff can still return to drafts even if it fits the current window.
+
+A successful Publish Now response confirms submission to Publora. If access changes before dispatch, a target can return to drafts or end as `failed` after a prior attempt. Uploads already accepted by a platform can still finish. Check each target’s `status` and any `error` in `posts[]`. For a partial or uncertain result, check the platform before resubmitting to avoid duplicates.
+
+Starter pauses Personal webhook delivery. If a scheduled post exceeds Starter limits and returns to drafts, you will not receive `post.demoted`. Read [the post group](https://docs.publora.com/endpoints/get-post) with `GET /get-post/:postGroupId` or MCP `get_post`. Schedule it again only if it is a draft and you still want to publish it.
+
+The response omits `renewal` after recovery and when the subscription ends. An early cancellation or a final unpaid status can end paid access before day 14. Check the current plan and features to determine access. Company publishing has separate billing.
 
 ## Examples
 

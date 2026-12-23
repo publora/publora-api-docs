@@ -91,6 +91,7 @@ Production configuration can force strict mode on or off, or move the sunset, so
 | `403` | `"Subscription required"` | Your account does not have an active subscription. Response includes `message: "No active plan entitlements found for this account."` **Note:** This error is currently unreachable in practice because `resolveEntitlementsForOwner()` always falls back to the Starter plan when no paid subscription exists. The middleware code exists and is documented here for completeness, but with the current entitlement resolution logic this error cannot occur. | Subscribe to a paid plan |
 | `403` | `"Account on hold"` | Your account has been placed on hold. Response includes `message: "Your account is temporarily on hold. Please contact support."`, `holdExpiresAt` (ISO 8601 timestamp), and `holdReason` fields. **Note:** This error only applies to dashboard routes, not the external REST API. The `checkHold` middleware is not applied to external API endpoints. | Wait until the hold expires or contact support to resolve the issue |
 | `403` | `"Account inactive"` | Your account has been deactivated. Response includes `message: "Your account is inactive."` **Note:** This error is currently unreachable. The `checkSubscription` middleware is imported but never mounted on any route (dead code), so this error cannot occur on either dashboard or external API endpoints. It is documented here for completeness. | Contact support@publora.com to reactivate your account |
+| `403` | `RENEWAL_PAYMENT_REQUIRED` | Only previously scheduled posts can publish | Ask the billing owner to review Billing. A quota reset does not clear a renewal restriction. |
 | `403` | Limit exceeded (structured) | You have exceeded a usage limit for your plan. Response uses `LimitExceededError` format with fields: `code`, `error` (short label), `message` (long text), `metric`, `limit`, `used`, `requested`, `remaining`, `periodStart`, `periodEnd`, `planName`, plus context-specific fields (see below) | Wait for the current period to reset, reduce usage, or upgrade your plan |
 | `403` | `"MCP access is not enabled for this account"` | Your account does not have MCP access enabled | Contact support or upgrade your plan to enable MCP access |
 | `400` | `"Invalid scheduled time format"` | The `scheduledTime` is not a valid ISO 8601 string | Use a valid time in the format `YYYY-MM-DDTHH:mm:ss.sssZ` |
@@ -154,10 +155,11 @@ The `code` field is the contract — branch on it, not on the message text.
 
 ### LimitExceededError Codes
 
-The `code` field in a `LimitExceededError` response identifies the specific limit that was exceeded:
+Use `code` to identify the restriction. For `RENEWAL_PAYMENT_REQUIRED`, create and update return `retryable: false` with null quota fields. LinkedIn reshares omit `retryable` and the quota fields. All three return `nextAction: "REVIEW_BILLING"`.
 
 | Code | Description |
 |---|---|
+| `RENEWAL_PAYMENT_REQUIRED` | Publishing is restricted during [Personal renewal](https://docs.publora.com/endpoints/account-context#renewal-access). Follow `REVIEW_BILLING` and check access before retrying. |
 | `POST_LIMIT_REACHED` | Monthly post limit for the plan has been reached |
 | `SCHEDULED_POST_LIMIT_REACHED` | Maximum number of pending scheduled posts reached |
 | `SCHEDULE_HORIZON_REACHED` | Scheduled time exceeds the plan's maximum scheduling horizon |
@@ -899,7 +901,7 @@ if result['failed']:
 
 7. **Log error responses in full.** When debugging, log the entire response body, not just the error message. Additional fields may provide context.
 
-8. **Handle `403` errors gracefully in your UI.** If a user hits a plan limit (returned as a structured `LimitExceededError`), parse the `metric`, `limit`, `used`, and `remaining` fields to show actionable guidance rather than a raw error.
+8. **Handle `403` errors gracefully in your UI.** Check for `RENEWAL_PAYMENT_REQUIRED` before reading usage counts. If a user hits a plan limit (returned as a structured `LimitExceededError`), parse the `metric`, `limit`, `used`, and `remaining` fields to show actionable guidance rather than a raw error.
 
 9. **Validate inputs before sending.** Check that `scheduledTime` is in the future and in ISO 8601 format, platform IDs follow the `{platform}-{id}` format, and media counts are within limits. This avoids unnecessary `400` errors.
 

@@ -422,6 +422,13 @@ If persistent:
 
 ## Plan Limit Errors
 
+### Renewal payment required
+
+If `create_post`, `update_post` or `linkedin_create_reshare` reports `RENEWAL_PAYMENT_REQUIRED`, ask the billing owner to review Billing. During [queue-only access](https://docs.publora.com/endpoints/account-context#renewal-access), previous schedules can run and you can still save drafts. A quota reset will not resolve a payment failure.
+
+- On the general MCP server, call `account_context` and check `context.features.publishing` before retrying.
+- The Instagram and TikTok servers do not expose `account_context`. Confirm access with the billing owner in Publora before retrying.
+
 ### "Post limit reached" / "Scheduled post limit reached"
 
 **Cause:** You have exceeded a plan-based limit (monthly posts, connections, scheduled posts, or schedule horizon).

@@ -160,6 +160,33 @@ components:
         type: integer
         minimum: 1
 
+  examples:
+    PostRenewalRequired:
+      summary: New publishing is paused until the renewal is resolved or Starter limits take effect
+      value:
+        error: Renewal payment required
+        code: RENEWAL_PAYMENT_REQUIRED
+        message: Only previously scheduled posts can publish. Resolve the renewal payment in Billing to publish or schedule new posts.
+        metric: billing.renewal
+        planName: Pro
+        nextAction: REVIEW_BILLING
+        retryable: false
+        upgradeUrl: https://app.publora.com/dashboard/billing
+        limit: null
+        used: null
+        requested: null
+        remaining: null
+        periodStart: null
+        periodEnd: null
+    ReshareRenewalRequired:
+      summary: A LinkedIn reshare is blocked during queue-only access
+      value:
+        error: Renewal payment required
+        code: RENEWAL_PAYMENT_REQUIRED
+        message: Only previously scheduled posts can publish. Resolve the renewal payment in Billing to publish or schedule new posts.
+        metric: billing.renewal
+        planName: Pro
+        nextAction: REVIEW_BILLING
   parameters:
     CompanyWebhookId:
       name: webhookId
@@ -3018,11 +3045,32 @@ components:
               example: "Starter"
             source:
               type: string
+        renewal:
+          type: object
+          description: |
+            Omitted after recovery or when the subscription ends. Use the returned
+            deadlines even if the first failed payment predates this snapshot.
+            After seven days only previously scheduled posts can publish.
+            Starter limits apply after 14 days or earlier if the subscription ends.
+          required: [phase, queueOnlyAt, starterAt]
+          properties:
+            phase:
+              type: string
+              enum: [grace, queue_only, starter]
+            queueOnlyAt:
+              type: string
+              format: date-time
+              description: Start of the restriction on new publishing.
+            starterAt:
+              type: string
+              format: date-time
+              description: Time when Starter limits take effect.
         features:
           type: object
           properties:
             publishing:
               type: boolean
+              description: False during queue_only even when publishing quota remains.
             apiAccess:
               type: boolean
             mcpAccess:
@@ -3129,6 +3177,61 @@ components:
             `FUTURE_SCHEDULE_REQUIRED`. Use it to choose a later scheduled time.
           example: "2026-03-01T14:02:11.412Z"
 
+    PublishingAccessError:
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          description: |
+            For RENEWAL_PAYMENT_REQUIRED the metric is billing.renewal and
+            nextAction is REVIEW_BILLING. LinkedIn reshares omit quota fields
+            and retryable.
+          properties:
+            message:
+              type: string
+            metric:
+              type: string
+              example: billing.renewal
+            planName:
+              type: string
+              nullable: true
+            nextAction:
+              type: string
+              example: REVIEW_BILLING
+    PostAccessError:
+      allOf:
+        - $ref: "#/components/schemas/PublishingAccessError"
+        - type: object
+          description: |
+            On create and update, RENEWAL_PAYMENT_REQUIRED includes retryable
+            set to false. All six quota and period fields below are null.
+          properties:
+            upgradeUrl:
+              type: string
+              format: uri
+              description: Link to Billing for the account owner.
+            retryable:
+              type: boolean
+              example: false
+            limit:
+              type: number
+              nullable: true
+            used:
+              type: number
+              nullable: true
+            requested:
+              type: number
+              nullable: true
+            remaining:
+              type: number
+              nullable: true
+            periodStart:
+              type: string
+              format: date-time
+              nullable: true
+            periodEnd:
+              type: string
+              format: date-time
+              nullable: true
     LinkedInPersonLookupAllowance:
       type: object
       description: Daily person lookup allowance of one LinkedIn account.
@@ -4768,11 +4871,17 @@ paths:
               schema:
                 $ref: "#/components/schemas/Error"
         "403":
-          description: Access entitlement or plan limit denied; inspect the returned code/error rather than matching an example string
+          description: |
+            Access denied or plan limit reached. During queue_only, Publish Now
+            and new schedules can return RENEWAL_PAYMENT_REQUIRED. Save a draft
+            or ask the billing owner to review Billing before retrying.
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/Error"
+                $ref: "#/components/schemas/PostAccessError"
+              examples:
+                renewalRequired:
+                  $ref: "#/components/examples/PostRenewalRequired"
         "409":
           description: |
             An earlier request with this `Idempotency-Key` is still in flight.
@@ -5259,6 +5368,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "403":
+          description: |
+            Access denied or plan limit reached. A request to publish now or
+            leave a post scheduled can return RENEWAL_PAYMENT_REQUIRED during
+            queue_only. Moving an editable post to draft is still allowed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostAccessError"
+              examples:
+                renewalRequired:
+                  $ref: "#/components/examples/PostRenewalRequired"
         "409":
           description: |
             The update conflicts with concurrent work and nothing was changed.
@@ -7191,6 +7312,17 @@ paths:
               examples:
                 tokenExpired:
                   value: { "error": "LINKEDIN_TOKEN_EXPIRED" }
+        "403":
+          description: |
+            Access denied. During queue_only, creating a reshare can return
+            RENEWAL_PAYMENT_REQUIRED. Ask the billing owner to review Billing.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublishingAccessError"
+              examples:
+                renewalRequired:
+                  $ref: "#/components/examples/ReshareRenewalRequired"
         "404":
           description: LinkedIn connection not found
           content:
