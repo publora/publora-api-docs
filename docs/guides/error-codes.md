@@ -38,13 +38,14 @@ For retry patterns and idempotency guidance, see [Error Handling](./error-handli
 
 ## Plan and workspace limit codes
 
-These top-level codes are `LimitExceededError` responses with HTTP 403.
+These top-level codes use HTTP 403. Create and update return a structured `LimitExceededError`. For `RENEWAL_PAYMENT_REQUIRED`, LinkedIn reshares also return `nextAction: "REVIEW_BILLING"` but omit `retryable` and all quota fields.
 
 | Code | Meaning | Retryable? | Recovery |
 |---|---|---|---|
 | `CONNECTIONS_OVER_LIMIT` | The workspace already has more connected channels than its plan permits | After account changes | Disconnect channels or upgrade before scheduling |
 | `CHANNEL_LIMIT_REACHED` | Adding or attaching would exceed the channel allowance | After account changes | Disconnect a channel or upgrade |
 | `SCHEDULE_HORIZON_REACHED` | The requested time is farther ahead than the plan permits | No, unchanged | Choose an earlier time or upgrade |
+| `RENEWAL_PAYMENT_REQUIRED` | Only previously scheduled posts can publish during a Personal renewal | No, unchanged | Ask the billing owner to review Billing, then check [Account Context](https://docs.publora.com/endpoints/account-context#renewal-access) |
 | `SCHEDULED_POST_LIMIT_REACHED` | The active scheduled-post queue is full | After capacity frees | Wait for or delete an existing scheduled post, or upgrade |
 | `POST_LIMIT_REACHED` | The monthly account/connection post allowance is exhausted | After reset or upgrade | Wait for `periodEnd` or upgrade |
 | `PLATFORM_NOT_AVAILABLE` | The plan does not allow one or more selected platforms | No, unchanged | Remove the platforms listed in the top-level `disallowedPlatforms` array or upgrade |

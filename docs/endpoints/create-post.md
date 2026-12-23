@@ -661,6 +661,8 @@ When a plan limit is exceeded, the API returns a structured error response. The 
 
 > **Note:** Not all fields are present on every error code. For example, `SCHEDULE_HORIZON_REACHED` returns `null` for `used`, `requested`, `remaining`, `periodStart`, and `periodEnd`.
 
+For `RENEWAL_PAYMENT_REQUIRED`, the response includes `metric: "billing.renewal"`, `retryable: false` and `nextAction: "REVIEW_BILLING"`. The `upgradeUrl` opens Billing for the owner. The quota fields (`limit`, `used`, `requested`, `remaining`, `periodStart` and `periodEnd`) are `null`. This applies to Publish Now and new schedules even when there is quota left. Check [Account Context](https://docs.publora.com/endpoints/account-context#renewal-access) before retrying.
+
 Some limit errors include additional context fields:
 
 | Field | Present on | Description |
@@ -677,6 +679,7 @@ Possible `code` values:
 
 | Code | Error value | Description |
 |------|-------------|-------------|
+| `RENEWAL_PAYMENT_REQUIRED` | `"Renewal payment required"` | [Only previously scheduled posts can publish](https://docs.publora.com/endpoints/account-context#renewal-access). Save a draft or ask the billing owner to review Billing. |
 | `POST_LIMIT_REACHED` | `"Post limit reached"` | Monthly post limit exceeded |
 | `SCHEDULED_POST_LIMIT_REACHED` | `"Scheduled post limit reached"` | Scheduled post limit exceeded |
 | `SCHEDULE_HORIZON_REACHED` | `"Schedule horizon reached"` | Scheduling too far in the future for current plan |

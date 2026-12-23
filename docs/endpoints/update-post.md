@@ -209,6 +209,10 @@ Once strict mode is on, that same request returns:
 
 ### Scheduling Limits
 
+During [queue-only renewal access](https://docs.publora.com/endpoints/account-context#renewal-access), a request that would publish now or leave a post scheduled can return `403 RENEWAL_PAYMENT_REQUIRED`, even for a caption-only edit. To withdraw an editable scheduled post, send `{ "status": "draft" }`. It will need a new schedule to publish.
+
+After a renewal downgrade, an edit that keeps a previously paid reservation scheduled must pass the current Starter limits, even when only the caption changes. For example, a time beyond the current Starter horizon can return `403 SCHEDULE_HORIZON_REACHED` without saving the edit. A successful check gives that post a new reservation under Starter.
+
 When rescheduling a post (changing `scheduledTime`), the update flow performs two validations:
 
 1. **Platform availability check** (`assertPlatformsAllowed`): Verifies that all platforms targeted by the post are still available on the user's current plan. If a platform is no longer allowed, a `PLATFORM_NOT_AVAILABLE` error is returned.
@@ -493,7 +497,10 @@ async function updatePostSafely(postGroupId, updates) {
         case 401:
           throw new Error('Authentication failed. Check your API key.');
         case 403:
-          throw new Error('API access is not enabled for this account.');
+          if (data.code === 'RENEWAL_PAYMENT_REQUIRED') {
+            throw new Error('RENEWAL_PAYMENT_REQUIRED. Ask the billing owner to review Billing.');
+          }
+          throw new Error(data.message || data.error || 'Update forbidden.');
         case 404:
           throw new Error('Post not found. It may have been deleted.');
         default:
@@ -534,7 +541,9 @@ def update_post_safely(post_group_id, updates):
             raise ValueError('Authentication failed. Check your API key.')
 
         if response.status_code == 403:
-            raise ValueError('API access is not enabled for this account.')
+            if data.get('code') == 'RENEWAL_PAYMENT_REQUIRED':
+                raise ValueError('RENEWAL_PAYMENT_REQUIRED. Ask the billing owner to review Billing.')
+            raise ValueError(data.get('message') or data.get('error') or 'Update forbidden.')
 
         if response.status_code == 404:
             raise ValueError('Post not found. It may have been deleted.')
@@ -582,7 +591,7 @@ def update_post_safely(post_group_id, updates):
 | 401 | `"Invalid API key owner"` | The API key exists but its owner account could not be found |
 | 403 | `"API access is not enabled for this account"` | No active subscription or API access not enabled |
 | 403 | `"MCP access is not enabled for this account"` | The account does not have MCP access enabled (MCP-only keys) |
-| 403 | `LimitExceededError` (structured JSON) | Rescheduling would exceed the account's posting limits for the target time slot (see below) |
+| 403 | `LimitExceededError` (structured JSON) | The change exceeds plan limits or publishing is restricted during renewal (see below) |
 | 404 | `"Post group not found"` | No post with this ID belongs to the acting user |
 | 500 | `"Failed to update post"` | Internal server error |
 | 500 | `"Internal server error"` | Unexpected server error in middleware |
@@ -617,18 +626,19 @@ When a **403** limit error is returned, the response body is a structured JSON o
 | `code` | string | Error code identifying which limit was hit (see values below) |
 | `metric` | string | Which limit metric was exceeded (see values below) |
 | `message` | string | Human-readable description of the limit violation |
-| `limit` | number | Maximum allowed value for this metric |
+| `limit` | number/null | Maximum allowed value for this metric |
 | `used` | number/null | How many have been used in the current period (`null` for date-based limits) |
 | `requested` | number/null | How many were requested in this operation (`null` for date-based limits) |
 | `remaining` | number/null | How many are still available (`null` for date-based limits) |
-| `periodStart` | string | ISO 8601 start of the current billing/limit period |
-| `periodEnd` | string | ISO 8601 end of the current billing/limit period |
+| `periodStart` | string/null | ISO 8601 start of the current billing/limit period |
+| `periodEnd` | string/null | ISO 8601 end of the current billing/limit period |
 | `planName` | string | The user's current plan name |
 
 **Error codes and their corresponding `error` and `metric` values:**
 
 | `code` | `error` | `metric` |
 |--------|---------|----------|
+| `RENEWAL_PAYMENT_REQUIRED` | `"Renewal payment required"` | `"billing.renewal"` |
 | `POST_LIMIT_REACHED` | `"Post limit reached"` | `"posts.platform_monthly"` |
 | `SCHEDULED_POST_LIMIT_REACHED` | `"Scheduled post limit reached"` | `"posts.scheduled_active"` |
 | `SCHEDULE_HORIZON_REACHED` | `"Schedule horizon reached"` | `"posts.schedule_horizon_days"` |
@@ -639,7 +649,7 @@ When a **403** limit error is returned, the response body is a structured JSON o
 
 > **Note:** Additional top-level context depends on the code: `scheduledTime`/`maxScheduledDate` for the schedule horizon; `limitScope` and (for connection scope) `blockedPlatforms` for monthly posts; workspace fields for the scheduled queue; and platform allowlist fields for availability checks.
 
-> **Note (low priority):** When a `LimitExceededError` is triggered, the API also sends a limit-reached notification email to the account owner as a side effect. This is an internal behavior and does not affect the API response.
+> For `RENEWAL_PAYMENT_REQUIRED`, `limit`, `used`, `requested`, `remaining`, `periodStart` and `periodEnd` are all `null`. The response sets `retryable` to `false` and `nextAction` to `REVIEW_BILLING`. Ask the billing owner to review payment before retrying. Renewal reminders follow their own schedule.
 
 
 ---

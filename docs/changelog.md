@@ -2,6 +2,13 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## Unreleased
+
+### Personal renewal access
+
+- `GET /account-context` and MCP `account_context` can return [renewal deadlines](https://docs.publora.com/endpoints/account-context#renewal-access). After seven days of full access, only previously scheduled posts can publish. Starter limits apply after 14 days.
+- Handle `403 RENEWAL_PAYMENT_REQUIRED` on create, update and LinkedIn reshare requests. Offer drafts where appropriate and direct the billing owner to Billing before retrying.
+
 ## 2026-12-22
 
 ### LinkedIn comment mentions publish the bare name

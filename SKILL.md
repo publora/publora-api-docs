@@ -96,7 +96,7 @@ Check the current formats and settings through `GET /company/platforms`.
 | `/upload-instagram-cover` | POST | Upload a custom Instagram Reel cover (multipart) |
 | `/upload-youtube-thumbnail` | POST | Upload a custom YouTube thumbnail (multipart) |
 | `/platform-limits` | GET | Get live per-platform limits (no params) |
-| `/account-context` | GET | Plan, features, publishing quotas and schedule horizon (optional `scheduledTime` query) |
+| `/account-context` | GET | Plan, renewal deadlines, features, publishing quotas and schedule horizon (optional `scheduledTime` query) |
 | `/post-logs/:postGroupId` | GET | Get publishing logs for a post |
 
 ### Connections
@@ -183,6 +183,8 @@ await fetch('https://api.publora.com/api/v1/create-post', {
 ### Check Limits Before a Batch
 
 `GET /account-context` returns the plan, features, monthly and queue quotas (`limit: null` = unlimited), `maxScheduledDate` and `allowedPlatforms`. It is an advisory snapshot; writes are still checked.
+
+Check `context.renewal` when present. During `queue_only`, previous schedules can run. Check uploads already accepted by the platform before resubmitting them. On `403 RENEWAL_PAYMENT_REQUIRED`, offer to save a draft, direct the billing owner to Billing and recheck access before retrying. After the downgrade, apply the Starter limits in the new snapshot.
 
 ### Get Connected Platforms
 

@@ -96,7 +96,7 @@ POST https://api.publora.com/api/v1/webhooks
 | `post.scheduled` | Post was scheduled |
 | `post.published` | Post was successfully published |
 | `post.failed` | Post failed to publish |
-| `post.demoted` | A scheduled post was returned to draft, after a media change or when a check before publishing failed (not emitted by `attach-media`) |
+| `post.demoted` | A scheduled post was returned to draft, after a media change or when a check before publishing failed (excludes `attach-media` and returns to draft under Starter renewal limits) |
 | `token.expiring` | Defined and subscribable, but not currently dispatched; do not build flows that depend on it |
 
 ---
@@ -252,7 +252,9 @@ When an event occurs, Publora sends a POST request to your webhook URL:
 }
 ```
 
-The event is emitted when a scheduled group is returned to draft. `reason` says why, and `changeType` names the trigger:
+A [Personal renewal downgrade](https://docs.publora.com/endpoints/account-context#renewal-access) to Starter pauses webhook delivery. Posts that return to drafts because of Starter limits do not emit this event. Check their status with `GET /get-post/:postGroupId`.
+
+For the events below, `reason` says why a scheduled group returned to draft and `changeType` names the trigger.
 
 | `changeType` | `reason` | Trigger |
 |--------------|----------|---------|

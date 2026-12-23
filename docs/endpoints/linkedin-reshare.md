@@ -152,6 +152,7 @@ To get the correct URN:
 | 401 | `"API key is required"` | No `x-publora-key` header provided |
 | 401 | `"Invalid API key"` | Bad or missing `x-publora-key` |
 | 401 | `"LINKEDIN_TOKEN_EXPIRED"` | The LinkedIn access token is expired/invalid — reconnect the account |
+| 403 | `"Renewal payment required"` | `RENEWAL_PAYMENT_REQUIRED` means [queue-only renewal access](https://docs.publora.com/endpoints/account-context#renewal-access) blocks new reshares. Follow `nextAction: "REVIEW_BILLING"`. This response omits `retryable` and quota fields. |
 | 403 | `"API access is not enabled for this account"` | Account does not have API access enabled |
 | 404 | `"LinkedIn connection not found"` | No LinkedIn account with that `platformId` for this user |
 | 500 | `"Failed to create LinkedIn reshare"` | Server error while creating the reshare |

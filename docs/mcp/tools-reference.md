@@ -808,6 +808,7 @@ This Starter-plan account has 11 of its 15 platform posts left this month (the c
 | `snapshotAt` / `serverTime` | string | When the snapshot was taken |
 | `effectiveQuotaTime` | string | The date used to select the monthly quota period |
 | `plan` | object | `key`, `name` and `source` of the plan in effect |
+| `renewal` | object | Optional [Personal renewal status](https://docs.publora.com/endpoints/account-context#renewal-access) with `phase`, `queueOnlyAt` and `starterAt`. During `queue_only`, `features.publishing` is `false`. |
 | `features` | object | `true` or `false` for `publishing`, `apiAccess`, `mcpAccess`, `analytics` (needed by `post_stats` and `profile_stats`) and `mentionables` (needed by `linkedin_list_mentionables`) |
 | `quotas.monthlyPosts` | object | Platform posts in the monthly period: `limit`, `used`, `remaining`, `periodStart`, `periodEnd`, `resetAt` (when the count starts over, the end of the period), `periodTimeZone`, and `connections[]` for per-connection limits |
 | `quotas.scheduledPosts` | object | Platform posts waiting to publish, against the plan's limit: `limit`, `used`, `remaining`. `resetAt` is `null`. |
