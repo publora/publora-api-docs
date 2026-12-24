@@ -74,6 +74,9 @@ curl -X POST https://api.publora.com/api/v1/create-post \
 | `POST` | `/company/linkedin-page-posts/batch` | Read up to 50 Company Page posts by ID, optionally with engagement summaries | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
 | `POST` | `/company/linkedin-page-posts/comments` | List comments on a Company Page post | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
 | `POST` | `/company/linkedin-page-posts/reactions` | List reactions on a Company Page post | [View](https://docs.publora.com/guides/agency-linkedin-page-reads) |
+| `POST` | `/company/post-statistics` | Read post metrics for a Workspace channel | [View](https://docs.publora.com/endpoints/agency-analytics) |
+| `POST` | `/company/profile-statistics` | Read a Workspace profile snapshot | [View](https://docs.publora.com/endpoints/agency-analytics) |
+| `POST` | `/company/account-insights` | Read Instagram, Threads or YouTube period metrics | [View](https://docs.publora.com/endpoints/agency-analytics) |
 | `POST` | `/company/linkedin-person-lookup` | Get a mention token from a LinkedIn profile link (Agency) | [View](https://docs.publora.com/endpoints/linkedin-person-lookup#agency-workspaces) |
 | `POST` | `/post-statistics` | Get Mastodon/Bluesky post engagement | [View](https://docs.publora.com/endpoints/platform-statistics) |
 | `POST` | `/profile-statistics` | Get Mastodon/Bluesky follower counts | [View](https://docs.publora.com/endpoints/platform-statistics) |
@@ -154,6 +157,7 @@ All plans include full API access. Machine-readable pricing: [publora.com/pricin
 - [Platform Limits](https://docs.publora.com/endpoints/platform-limits) — live per-platform character/media limits as JSON
 - [Account Context](https://docs.publora.com/endpoints/account-context) — plan, renewal deadlines, features, publishing quotas and schedule horizon before a batch
 - [Mastodon and Bluesky Statistics](https://docs.publora.com/endpoints/platform-statistics) — on-demand post engagement and follower counts
+- [Agency Workspace Analytics](https://docs.publora.com/endpoints/agency-analytics) — post metrics, profile snapshots and period reports
 - [LinkedIn Statistics](https://docs.publora.com/endpoints/linkedin-statistics) — post and account analytics
 - [LinkedIn Reactions](https://docs.publora.com/endpoints/linkedin-reactions) — add/remove reactions
 - [LinkedIn Reshare](https://docs.publora.com/endpoints/linkedin-reshare) — repost an existing LinkedIn post
@@ -165,7 +169,7 @@ All plans include full API access. Machine-readable pricing: [publora.com/pricin
 
 ### Usage Guides
 - [Agency Quickstart](https://docs.publora.com/guides/agency-quickstart) — end-to-end Company API and MCP flow for client posts
-- [Agency Platform Settings](https://docs.publora.com/guides/agency-platform-settings) — Company Stories, reply controls, reposts, disclosures and YouTube metadata/thumbnails
+- [Agency Platform Settings](https://docs.publora.com/guides/agency-platform-settings) — Company Stories, Trial Reels, reply controls, reposts, disclosures and YouTube metadata/thumbnails
 - [Agency LinkedIn Page Reshares](https://docs.publora.com/guides/agency-linkedin-reshares) — employee reshares of a Company Page post with per-employee client reviews
 - [Agency LinkedIn Page Reads](https://docs.publora.com/guides/agency-linkedin-page-reads) — Company Page posts by ID, comments and reactions
 - [Scheduling Posts](https://docs.publora.com/guides/scheduling) — timing, drafts, batch scheduling

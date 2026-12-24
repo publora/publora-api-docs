@@ -177,8 +177,35 @@ curl -X PATCH "https://api.publora.com/api/v1/company/post-groups/$POST_GROUP_ID
   -d '{"platformSettings":{"threads":{"replyControl":"mentioned_only"}}}'
 ```
 
-This example replaces the complete settings map. Include the desired settings
-for other selected platforms in a multi-platform draft.
+Include the other selected platforms' settings in a multi-platform edit. An omitted
+[Trial Reel strategy](https://docs.publora.com/guides/agency-platform-settings#instagram-trial-reels)
+is preserved while Instagram stays selected.
+
+## Agency analytics
+
+For an Instagram channel, set `WORKSPACE_ID`, `CONNECTION_ID` and `POSTED_ID`
+as described in [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics).
+Read the post, current profile and seven-day account report separately.
+
+```bash
+curl -sS "$PUBLORA_BASE_URL/company/post-statistics" \
+  -H "x-publora-key: $PUBLORA_API_KEY" \
+  -H "X-Publora-Workspace-Id: $WORKSPACE_ID" \
+  -H "Content-Type: application/json" \
+  -d "{\"connectionId\":\"$CONNECTION_ID\",\"postedIds\":[\"$POSTED_ID\"]}"
+
+curl -sS "$PUBLORA_BASE_URL/company/profile-statistics" \
+  -H "x-publora-key: $PUBLORA_API_KEY" \
+  -H "X-Publora-Workspace-Id: $WORKSPACE_ID" \
+  -H "Content-Type: application/json" \
+  -d "{\"connectionId\":\"$CONNECTION_ID\"}"
+
+curl -sS "$PUBLORA_BASE_URL/company/account-insights" \
+  -H "x-publora-key: $PUBLORA_API_KEY" \
+  -H "X-Publora-Workspace-Id: $WORKSPACE_ID" \
+  -H "Content-Type: application/json" \
+  -d "{\"connectionId\":\"$CONNECTION_ID\",\"windowDays\":7}"
+```
 
 ## Agency LinkedIn Page sources
 

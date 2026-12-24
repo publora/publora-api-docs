@@ -31,7 +31,7 @@ tags:
   - name: Media
     description: Upload media files
   - name: Platform Analytics
-    description: On-demand Mastodon and Bluesky post and profile statistics
+    description: On-demand post, profile and period metrics for personal and Agency channels
   - name: LinkedIn Analytics
     description: LinkedIn-specific analytics and interactions
   - name: Webhooks
@@ -464,6 +464,212 @@ components:
               type: boolean
               enum:
                 - true
+    CompanyPostMetrics:
+      type: object
+      nullable: true
+      description: Native post counters. Values may be unavailable for an individual metric or the entire post.
+      additionalProperties:
+        type: number
+        nullable: true
+    CompanyPostStatistics:
+      type: object
+      required: [success, stats, results]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        stats:
+          type: object
+          description: Counters keyed by native post ID.
+          additionalProperties:
+            $ref: "#/components/schemas/CompanyPostMetrics"
+        results:
+          type: array
+          items:
+            type: object
+            required: [platform, platformId, postedId, metrics, issue]
+            properties:
+              platform:
+                type: string
+                enum: [instagram, youtube, threads, mastodon, bluesky]
+              platformId:
+                type: string
+              postedId:
+                type: string
+              metrics:
+                $ref: "#/components/schemas/CompanyPostMetrics"
+              issue:
+                type: string
+                nullable: true
+                description: NO_DATA for an ID outside the channel's published records.
+              metricIssues:
+                type: object
+                additionalProperties:
+                  type: string
+        issues:
+          type: object
+          description: Connection issues keyed by the platform-prefixed channel identity.
+          additionalProperties:
+            type: string
+        rateLimited:
+          type: boolean
+    CompanyProfileStatistics:
+      type: object
+      required: [success, profile, cached, fetchedAt]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        profile:
+          type: object
+          nullable: true
+          properties:
+            followers: { type: integer, nullable: true }
+            following: { type: integer, nullable: true }
+            posts: { type: integer, nullable: true }
+            views: { type: integer, nullable: true }
+            subscriberCountRounded: { type: boolean }
+            subscribersHidden: { type: boolean }
+        cached: { type: boolean }
+        fetchedAt: { type: string, format: date-time, nullable: true }
+        issue: { type: string }
+        unavailable: { type: string }
+        rateLimited: { type: boolean }
+    CompanyAccountInsights:
+      type: object
+      required: [success, platform, platformId, range, metrics, fetchedAt, issue, cached]
+      properties:
+        success:
+          type: boolean
+          enum: [true]
+        platform:
+          type: string
+          enum: [instagram, youtube, threads]
+        platformId: { type: string }
+        range:
+          type: object
+          required: [since, until]
+          description: Calendar dates for YouTube, ISO timestamps for Instagram and Threads.
+          properties:
+            since: { type: string }
+            until: { type: string }
+        metrics:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              value: { type: number, nullable: true }
+              period: { type: string }
+              sourceMetric: { type: string }
+              issue: { type: string, nullable: true }
+        reportingTimezone: { type: string }
+        coverage:
+          type: object
+          description: Optional YouTube activity dates. Missing dates can reflect inactivity.
+        cached: { type: boolean }
+        fetchedAt: { type: string, format: date-time, nullable: true }
+        issue: { type: string, nullable: true }
+        retryAt: { type: string, format: date-time }
+    CompanyLinkedInPostStatisticsBatch:
+      type: object
+      required: [success, data]
+      properties:
+        success: { type: boolean, enum: [true] }
+        data:
+          type: object
+          required: [results]
+          properties:
+            results:
+              type: array
+              description: One row per distinct input in first-seen order. Check each row's success before reading metrics.
+              items:
+                type: object
+                required: [postedId, status, success]
+                properties:
+                  postedId: { type: string }
+                  status: { type: integer }
+                  success: { type: boolean }
+                  metrics:
+                    type: object
+                    description: Complete counters on successful rows only.
+                    required: [IMPRESSION, MEMBERS_REACHED, REACTION, COMMENT, RESHARE]
+                    properties:
+                      IMPRESSION: { type: integer, minimum: 0 }
+                      MEMBERS_REACHED: { type: integer, minimum: 0 }
+                      REACTION: { type: integer, minimum: 0 }
+                      COMMENT: { type: integer, minimum: 0 }
+                      RESHARE: { type: integer, minimum: 0 }
+                  cached: { type: boolean }
+                  fetchedAt: { type: string, format: date-time, nullable: true }
+                  code: { type: string }
+                  message: { type: string }
+                  retryAfter: { type: integer, description: Delay in seconds before retrying. }
+    CompanyLinkedInCalendarDate:
+      type: object
+      required: [year, month, day]
+      properties:
+        year: { type: integer }
+        month: { type: integer, minimum: 1, maximum: 12 }
+        day: { type: integer, minimum: 1, maximum: 31 }
+    CompanyLinkedInProfileSummary:
+      type: object
+      description: >-
+        On HTTP 200 with success false and code LINKEDIN_PARTIAL_RESULT,
+        keep the available data.profile metrics and inspect data.partialData and data.errors.
+        Unavailable values are null.
+      required: [success, data]
+      properties:
+        success: { type: boolean }
+        code: { type: string, enum: [LINKEDIN_PARTIAL_RESULT] }
+        message: { type: string }
+        data:
+          type: object
+          required: [profile]
+          properties:
+            profile:
+              type: object
+              required: [followers, posts]
+              properties:
+                followers:
+                  type: object
+                  properties:
+                    total: { type: integer, nullable: true }
+                    periodGrowth: { type: integer, nullable: true }
+                    demographics:
+                      type: object
+                      nullable: true
+                      description: Page audience breakdowns when available.
+                      additionalProperties:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            key: { type: string }
+                            name: { type: string }
+                            organicCount: { type: integer }
+                            paidCount: { type: integer }
+                            total: { type: integer }
+                posts:
+                  type: object
+                  properties:
+                    totalImpressions: { type: integer, nullable: true }
+                    totalMembersReached: { type: integer, nullable: true }
+                    totalReactions: { type: integer, nullable: true }
+                    totalComments: { type: integer, nullable: true }
+                    totalReshares: { type: integer, nullable: true }
+                pageViews:
+                  type: integer
+                  nullable: true
+                  description: Company Page views when available.
+            partialData: { type: boolean }
+            errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  metric: { type: string }
+                  error: { type: string }
+                  code: { type: string }
     CompanyPlatformSettings:
       type: object
       additionalProperties: false
@@ -522,6 +728,15 @@ components:
               enum:
                 - REELS
                 - STORIES
+            trialGraduationStrategy:
+              type: string
+              nullable: true
+              enum: [MANUAL, SS_PERFORMANCE, "", null]
+              description: >-
+                Instagram Trial Reel. Choose MANUAL to share with followers later in Instagram
+                or SS_PERFORMANCE to let Instagram decide based on performance. Schedule exactly
+                one REELS video. STORIES is incompatible. Omission preserves the strategy while
+                Instagram stays selected. Send null or an empty string to clear it.
             coverUrl:
               type: string
               maxLength: 2048
@@ -631,7 +846,8 @@ components:
               description: "Self-disclose AI-generated media; X shows its Made with AI label (made_with_ai). Sent only when the post attaches media, on the head tweet of a thread. Changing it invalidates Company client approval."
           description: aiGenerated is the only Company X setting; replyTo and quoteTweet remain personal-API only.
       description: Agency platform settings; discover the available formats and settings through GET
-        /company/platforms. This complete map replaces saved settings; only selected platforms may carry entries.
+        /company/platforms. Only selected platforms may carry entries. This map replaces saved settings
+        except an omitted trialGraduationStrategy when Instagram stays selected.
     CompanyDraftInput:
       type: object
       additionalProperties: false
@@ -924,7 +1140,7 @@ components:
           type: boolean
         canViewAnalytics:
           type: boolean
-          description: Reserved; currently always false.
+          description: Read post, profile and period metrics for channels in this Workspace.
         canUploadMedia:
           type: boolean
           description: Reserve, complete and delete draft media. Requires canWriteDrafts.
@@ -3716,6 +3932,326 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CompanyDomainError"
+  /company/post-statistics:
+    post:
+      tags:
+        - Platform Analytics
+      operationId: getCompanyPostStatistics
+      summary: Read published post counters for one Workspace channel
+      description: >-
+        Requires canViewAnalytics in the selected Workspace. Send only the listed JSON fields.
+        Instagram, YouTube, Threads, Mastodon and Bluesky. Supply native postedIds for published posts from the selected Workspace channel. Use /company/linkedin-post-statistics/batch for LinkedIn.
+      parameters:
+        - $ref: "#/components/parameters/XPubloraClient"
+        - $ref: "#/components/parameters/CompanyWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectionId, postedIds]
+              properties:
+                connectionId:
+                  $ref: "#/components/schemas/CompanyObjectId"
+                postedIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 512
+                    pattern: '\S'
+                  example: ["18000000000000001"]
+      responses:
+        "200":
+          description: Inspect the returned fields for missing metrics and provider errors.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyPostStatistics"
+        "400":
+          description: Invalid request fields or unsupported operation for this platform.
+        "401":
+          $ref: "#/components/responses/CompanyAuthenticationFailed"
+        "403":
+          $ref: "#/components/responses/CompanyAccessDenied"
+        "404":
+          description: Connection unavailable in this Workspace.
+        "500":
+          description: Failed to fetch analytics.
+        "503":
+          description: Workspace analytics temporarily unavailable.
+        "504":
+          description: Analytics request timed out.
+  /company/profile-statistics:
+    post:
+      tags:
+        - Platform Analytics
+      operationId: getCompanyProfileStatistics
+      summary: Read one Workspace channel profile
+      description: >-
+        Requires canViewAnalytics in the selected Workspace. Send only the listed JSON fields.
+        Instagram, YouTube, Threads, Mastodon and Bluesky. Use /company/linkedin-profile-summary for LinkedIn.
+      parameters:
+        - $ref: "#/components/parameters/XPubloraClient"
+        - $ref: "#/components/parameters/CompanyWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectionId]
+              properties:
+                connectionId:
+                  $ref: "#/components/schemas/CompanyObjectId"
+      responses:
+        "200":
+          description: Inspect the returned fields for missing metrics and provider errors.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyProfileStatistics"
+        "400":
+          description: Invalid request fields or unsupported operation for this platform.
+        "401":
+          $ref: "#/components/responses/CompanyAuthenticationFailed"
+        "403":
+          $ref: "#/components/responses/CompanyAccessDenied"
+        "404":
+          description: Connection unavailable in this Workspace.
+        "500":
+          description: Failed to fetch analytics.
+        "503":
+          description: Workspace analytics temporarily unavailable.
+        "504":
+          description: Analytics request timed out.
+  /company/account-insights:
+    post:
+      tags:
+        - Platform Analytics
+      operationId: getCompanyAccountInsights
+      summary: Read Workspace account metrics for a period
+      description: >-
+        Requires canViewAnalytics in the selected Workspace. Send only the listed JSON fields.
+        Instagram and YouTube support 7, 30 or 90 days. Threads supports 7 or 30 days. Check the returned range, per-metric issues and any coverage details.
+      parameters:
+        - $ref: "#/components/parameters/XPubloraClient"
+        - $ref: "#/components/parameters/CompanyWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectionId]
+              properties:
+                connectionId:
+                  $ref: "#/components/schemas/CompanyObjectId"
+                windowDays:
+                  type: integer
+                  enum: [7, 30, 90]
+                  default: 30
+                  description: Threads accepts only 7 and 30.
+      responses:
+        "200":
+          description: Inspect the returned fields for missing metrics and provider errors.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyAccountInsights"
+        "400":
+          description: Invalid request fields or unsupported operation for this platform.
+        "401":
+          $ref: "#/components/responses/CompanyAuthenticationFailed"
+        "403":
+          $ref: "#/components/responses/CompanyAccessDenied"
+        "404":
+          description: Connection unavailable in this Workspace.
+        "500":
+          description: Failed to fetch analytics.
+        "503":
+          description: Workspace analytics temporarily unavailable.
+        "504":
+          description: Analytics request timed out.
+  /company/linkedin-post-statistics/batch:
+    post:
+      tags:
+        - LinkedIn Analytics
+      operationId: getCompanyLinkedInPostStatisticsBatch
+      summary: Read LinkedIn post counters for one Workspace channel
+      description: >-
+        Requires canViewAnalytics. Full-access REST accepts historical posts from the authorized
+        LinkedIn channel even without a matching Workspace post. The Workspace UI and Company MCP
+        require published posts from the selected Workspace channel. A missing or foreign post
+        returns status 404 in its result row on those surfaces.
+      parameters:
+        - $ref: "#/components/parameters/XPubloraClient"
+        - $ref: "#/components/parameters/CompanyWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectionId, postedIds]
+              properties:
+                connectionId:
+                  $ref: "#/components/schemas/CompanyObjectId"
+                postedIds:
+                  type: array
+                  description: LinkedIn share or ugcPost URNs, or numeric share IDs as strings. No surrounding spaces.
+                  minItems: 1
+                  maxItems: 50
+                  items:
+                    type: string
+                    pattern: '^(urn:li:(share|ugcPost):)?[0-9]+$'
+                  example: ["urn:li:share:123", "urn:li:ugcPost:456"]
+      responses:
+        "200":
+          description: The batch completed. Inspect success and status on each data.results row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyLinkedInPostStatisticsBatch"
+              example:
+                success: true
+                data:
+                  results:
+                    - postedId: "urn:li:share:123"
+                      status: 200
+                      success: true
+                      metrics: { IMPRESSION: 12, MEMBERS_REACHED: 10, REACTION: 2, COMMENT: 0, RESHARE: 0 }
+                      cached: false
+                      fetchedAt: "2026-12-20T16:00:00.000Z"
+                    - postedId: "urn:li:ugcPost:456"
+                      status: 429
+                      success: false
+                      code: LINKEDIN_RATE_LIMITED
+                      message: LinkedIn rate limit reached.
+                      retryAfter: 90
+        "400":
+          description: Invalid LinkedIn request fields or values.
+        "401":
+          description: >-
+            Check the API key. For LINKEDIN_TOKEN_EXPIRED or LINKEDIN_RECONNECT_REQUIRED,
+            reconnect the selected LinkedIn channel instead.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/CompanyAuthError"
+                  - $ref: "#/components/schemas/CompanyDomainError"
+        "403":
+          description: Workspace access, analytics permission or LinkedIn authorization is missing.
+        "404":
+          description: The selected LinkedIn connection is unavailable in this Workspace.
+        "429":
+          description: Rate limit reached. Respect Retry-After before retrying.
+        "500":
+          description: Failed to fetch analytics.
+        "502":
+          description: LinkedIn could not provide the requested data.
+        "503":
+          description: Analytics temporarily unavailable.
+        "504":
+          description: Analytics request timed out.
+  /company/linkedin-profile-summary:
+    post:
+      tags:
+        - LinkedIn Analytics
+      operationId: getCompanyLinkedInProfileSummary
+      summary: Read a Workspace LinkedIn profile or Company Page summary
+      description: >-
+        Requires canViewAnalytics. Omit dateRange for a summary without a requested period.
+        The end date is exclusive and must come after the start. Company Page reporting
+        ends no later than yesterday at midnight UTC. The start stays fixed.
+      parameters:
+        - $ref: "#/components/parameters/XPubloraClient"
+        - $ref: "#/components/parameters/CompanyWorkspaceId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [connectionId]
+              properties:
+                connectionId:
+                  $ref: "#/components/schemas/CompanyObjectId"
+                dateRange:
+                  type: object
+                  required: [start, end]
+                  properties:
+                    start:
+                      $ref: "#/components/schemas/CompanyLinkedInCalendarDate"
+                    end:
+                      $ref: "#/components/schemas/CompanyLinkedInCalendarDate"
+                  example:
+                    start: { year: 2026, month: 9, day: 1 }
+                    end: { year: 2026, month: 9, day: 8 }
+      responses:
+        "200":
+          description: Complete or partial summary. Retain available data.profile counters on LINKEDIN_PARTIAL_RESULT.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CompanyLinkedInProfileSummary"
+              examples:
+                complete:
+                  value:
+                    success: true
+                    data:
+                      profile:
+                        followers: { total: 1523, periodGrowth: 8 }
+                        posts: { totalImpressions: 1200, totalMembersReached: 900, totalReactions: 18, totalComments: 4, totalReshares: 2 }
+                partial:
+                  value:
+                    success: false
+                    code: LINKEDIN_PARTIAL_RESULT
+                    message: Some LinkedIn metrics are unavailable.
+                    data:
+                      partialData: true
+                      profile:
+                        followers: { total: null, periodGrowth: 8 }
+                        posts: { totalImpressions: 1200, totalMembersReached: 900, totalReactions: 18, totalComments: 4, totalReshares: 2 }
+                      errors:
+                        - metric: followersLifetime
+                          error: Failed to fetch follower count
+                          code: LINKEDIN_ACCESS_DENIED
+        "400":
+          description: Invalid LinkedIn request fields or values.
+        "401":
+          description: >-
+            Check the API key. For LINKEDIN_TOKEN_EXPIRED or LINKEDIN_RECONNECT_REQUIRED,
+            reconnect the selected LinkedIn channel instead.
+          content:
+            application/json:
+              schema:
+                anyOf:
+                  - $ref: "#/components/schemas/CompanyAuthError"
+                  - $ref: "#/components/schemas/CompanyDomainError"
+        "403":
+          description: Workspace access, analytics permission or LinkedIn authorization is missing.
+        "404":
+          description: The selected LinkedIn connection is unavailable in this Workspace.
+        "429":
+          description: Rate limit reached. Respect Retry-After before retrying.
+        "500":
+          description: Failed to fetch analytics.
+        "502":
+          description: LinkedIn could not provide the requested data.
+        "503":
+          description: Analytics temporarily unavailable.
+        "504":
+          description: Analytics request timed out.
   /company/platforms:
     get:
       tags:

@@ -226,5 +226,5 @@ Without it, list and detail responses omit the approval details of a declined
 post, and a dedicated approval read of a declined or timed round returns
 `409 COMPANY_APPROVAL_CLIENT_UPDATE_REQUIRED`. The MCP tools send the v2 header.
 
-See also [Company MCP tools](../mcp/tools-reference.md#company-tools-53) and
+See also [Company MCP tools](https://docs.publora.com/mcp/tools-reference#company-tools) and
 [LinkedIn reshare](../endpoints/linkedin-reshare.md) for personal accounts.
