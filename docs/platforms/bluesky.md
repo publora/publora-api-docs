@@ -1,5 +1,7 @@
 # Bluesky API / AT Protocol - Post to Bluesky via REST API
 
+> [Agency Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) covers post and profile metrics for client channels. Use the AT-URI as the native post ID.
+
 Post to Bluesky programmatically using the Publora REST API. A simpler alternative to the AT Protocol (atproto) SDK or direct Bluesky API integration.
 
 ## Bluesky API Overview

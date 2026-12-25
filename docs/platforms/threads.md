@@ -1,5 +1,7 @@
 # Threads API - Post to Threads via REST API
 
+> [Agency Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) covers post and profile metrics for client channels. When enabled, approve `threads_manage_insights` through the Workspace connection link.
+
 > **Agency client posts:** use the separate [Company platform settings](../guides/agency-platform-settings.md) contract. The personal API examples below keep their existing shapes and upload workflows.
 
 Post to Threads (by Meta) programmatically using the Publora REST API. A simpler alternative to the official Threads API or Meta Graph API for Threads.

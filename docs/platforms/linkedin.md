@@ -1,5 +1,7 @@
 # LinkedIn API - Post to LinkedIn via REST API
 
+> [Agency Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) covers post and profile metrics for client channels. Use the dedicated LinkedIn routes or the Company MCP tools.
+
 > **Agency client posts:** use the separate [Company platform settings](../guides/agency-platform-settings.md) contract. The personal API examples below keep their existing shapes and upload workflows.
 
 Post to LinkedIn programmatically using the Publora REST API. A simpler alternative to the LinkedIn Marketing API, LinkedIn Share API, or LinkedIn Community Management API.

@@ -21,14 +21,14 @@ only for retries of the identical request. The MCP equivalents are `company_crea
 `company_update_post`, with fields inside `draft` and top-level `workspaceId`,
 `idempotencyKey` and, for updates, `postGroupId`.
 
-`platformSettings` replaces the complete settings map. Preserve settings for the
+`platformSettings` replaces the settings map with one exception for [Instagram Trial Reels](#instagram-trial-reels). Preserve settings for the
 other selected platforms when changing one. Only selected platforms may carry
 settings; unknown fields and nested properties are rejected. Drafts may be
 incomplete; scheduling validates the full saved post and ready uploaded media.
 
 | Platform | Company settings | Rules |
 | --- | --- | --- |
-| Instagram | `videoType`: `REELS` or `STORIES`, `coverUrl`, `shareToFeed`, `aiGenerated` | A Story requires exactly one image or one video; captions are omitted. Reels accept a public JPEG cover URL and feed sharing. Image albums remain feed posts. `aiGenerated` adds Instagram's "AI info" label, which cannot change after publishing. |
+| Instagram | `videoType`: `REELS` or `STORIES`, `coverUrl`, `shareToFeed`, `trialGraduationStrategy`, `aiGenerated` | A Story requires exactly one image or one video; captions are omitted. Reels accept a public JPEG cover URL and feed sharing. Image albums remain feed posts. `aiGenerated` adds Instagram's "AI info" label, which cannot change after publishing. |
 | Threads | `replyControl`: `everyone`, `accounts_you_follow`, `mentioned_only` or empty | Empty uses the provider default. Reply controls do not enable post chains. |
 | LinkedIn | `repostEnabled`, `repostParentUrn`, `repostVisibility` | Use a canonical `urn:li:share:…` or `urn:li:ugcPost:…`. Commentary is optional and media is forbidden. Visibility is `PUBLIC`, `CONNECTIONS` or empty; Pages require `PUBLIC`. |
 | TikTok | `commercialContent`, `brandOrganic`, `brandedContent`, `autoAddMusic`, `aiGenerated` | All are booleans. Commercial content requires your brand, a paid partnership, or both. Paid partnerships cannot use `SELF_ONLY`. Automatic music can be enabled for photo Direct Post only. `aiGenerated` adds TikTok's AI-generated label. Existing creator privacy and interaction options still apply; scheduling requires `viewerSetting`. |
@@ -46,6 +46,24 @@ A thumbnail is `{mediaId:"24_HEX_MEDIA_ID"}` belonging to this draft and Workspa
 Send `{mediaId:""}` to clear it. External URLs and personal media IDs are rejected.
 Playlist addition and thumbnail setting run after video processing and are best
 effort: a failure of either does not republish a successfully uploaded video.
+
+## Instagram Trial Reels
+
+For a trial, choose how Instagram may share the Reel with followers. Use `MANUAL` to decide later in Instagram or `SS_PERFORMANCE` to let Instagram decide based on performance. Attach exactly one video before scheduling. Stories and carousels cannot run as trials.
+
+Here is a REST draft fragment. For MCP use the same fields inside `draft` on `company_create_post` or `company_update_post`.
+
+```json
+{
+  "platformSettings": {
+    "instagram": { "videoType": "REELS", "trialGraduationStrategy": "MANUAL" }
+  }
+}
+```
+
+If Instagram stays selected, omitting `trialGraduationStrategy` preserves the saved mode even when replacing the settings map. Set it to `null` or `""` to disable trial mode. When switching a Trial Reel to `STORIES`, clear the strategy in the same update. Changing the strategy invalidates the previous client approval. Request another review when required.
+
+## Instagram Stories
 
 Example: an Instagram Story draft, followed by the ordinary Company media upload
 flow for a single image or video. Set `STORY_CREATE_KEY` once for this new draft;
@@ -121,8 +139,7 @@ For `company_create_post`/`company_update_post`, place this settings object insi
 `draft`. TikTok will automatically choose the music. You cannot select or preview
 a specific track in Publora. Explicit `false` is preserved and sent for photos;
 omission preserves existing behavior and does not silently enable music.
-Company updates replace the full settings map, so retain any other desired
-settings. Draft saving, loading, editing, duplication and scheduling preserve
+Retain the other settings you want to keep when replacing the settings map. Draft saving, loading, editing, duplication and scheduling preserve
 the value.
 Attaching known video/document media automatically clears a previously enabled
 photo-music setting.
@@ -149,8 +166,7 @@ Instagram, TikTok, YouTube and X accept the optional boolean `aiGenerated`
 For `company_create_post`/`company_update_post`, place the settings object inside
 `draft`. Only JSON booleans are accepted; strings, numbers and `null` fail with
 `400 AGENCY_CORE_CONTENT_INPUT_INVALID`. `twitter` accepts no other Company
-setting: `replyTo` and `quoteTweet` remain personal-API only. Company updates
-replace the full settings map, so retain the other desired settings.
+setting: `replyTo` and `quoteTweet` remain personal-API only. Retain other desired settings when sending the new map.
 
 The publisher sends Instagram `is_ai_generated` on the published container (the
 carousel parent, never its children), TikTok `is_aigc`, YouTube
@@ -239,4 +255,4 @@ Workspace post-event webhooks are described in [Agency webhooks](agency-webhooks
 X `aiGenerated` is the only X setting in this contract; Twitter replies/quotes, Threads chains and YouTube `categoryId` remain outside this extension.
 
 See [Agency first comments](agency-first-comments.md) and the
-[Agency MCP tools](../mcp/tools-reference.md#company-tools-53).
+[Agency MCP tools](https://docs.publora.com/mcp/tools-reference#company-tools).

@@ -9,7 +9,7 @@ LinkedIn resolves people only through an organization, so every lookup runs thro
 | Personal account | [`GET /linkedin-person-lookup`](#personal-accounts), through your own Page, 20 lookups per day |
 | Agency Workspace | [`POST /company/linkedin-person-lookup`](#agency-workspaces), through a Page of the same Workspace |
 
-MCP clients use [`linkedin_person_lookup`](../mcp/tools-reference.md#linkedin_person_lookup) for personal accounts and [`company_linkedin_person_lookup`](../mcp/tools-reference.md#company-tools-53) for Agency Workspaces. They can also list people who engaged with your Pages through [`linkedin_list_mentionables`](../mcp/tools-reference.md#linkedin-mentionables-tool).
+MCP clients use [`linkedin_person_lookup`](https://docs.publora.com/mcp/tools-reference#linkedin_person_lookup) for personal accounts and [`company_linkedin_person_lookup`](https://docs.publora.com/mcp/tools-reference#company-tools) for Agency Workspaces. They can also list people who engaged with your Pages through [`linkedin_list_mentionables`](https://docs.publora.com/mcp/tools-reference#linkedin-mentionables-tool).
 
 ## Personal Accounts
 

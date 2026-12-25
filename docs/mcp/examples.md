@@ -4,6 +4,12 @@ Real-world examples of using Publora MCP with AI assistants like Claude, Cursor,
 
 > The [official Publora skills](https://github.com/publora/skills) package this knowledge for agents: `npx skills add publora/skills` teaches Claude Code, Codex or Cursor which platform accepts what before it tries to publish.
 
+## Compare an Agency post with account performance
+
+> **You:** For the Acme client Workspace, show views on our latest published YouTube video and the channel's views for the last seven days. Flag missing data and leave the post unchanged.
+
+Choose the exact Workspace with `company_list_contexts` and copy the YouTube channel ID from `company_list_channels`. Find the published post with `company_list_posts` and get its native ID from `company_get_post`. Call `company_post_stats` for that video and `company_profile_stats` with `windowDays: 7` for the channel. Keep the video's cumulative counter separate from the channel's seven-day report. See [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics).
+
 ## Getting Started
 
 ### First Connection Test

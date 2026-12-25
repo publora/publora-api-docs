@@ -18,7 +18,7 @@ With `mediaUrls`, you can set `mediaType` to `image` or `video` to check every f
 
 ## General server
 
-The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools-53), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Mastodon and Bluesky analytics are available as `post_stats` and `profile_stats`; LinkedIn analytics is available via the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml), not MCP. Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](../guides/agency-quickstart.md). See the note under `update_post` for the Agency single first-comment contract.
+The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Use `post_stats` and `profile_stats` for personal channels. For Agency channels, including LinkedIn, see [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics). Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart). See the note under `update_post` for the Agency single first-comment contract.
 
 > **Note:** Most tools return the backend API object. `list_connections` deliberately wraps the backend list as `{ "connections": [...] }` for MCP structured content. `list_posts` also supports a `concise` mode that truncates content previews and adds response-format metadata.
 
@@ -933,25 +933,27 @@ asyncio.run(list_connections())
 
 ---
 
-## Analytics Tools (Mastodon, Bluesky)
+<a id="analytics-tools-mastodon-bluesky"></a>
 
-Both tools need a plan that includes analytics (Pro, or a legacy Premium plan); a Starter key gets a `403`. Values are read from the platform on request and cached for about 2 hours. Full contract: [Mastodon and Bluesky Statistics](https://docs.publora.com/endpoints/platform-statistics).
+## Personal analytics tools
+
+Both tools need a plan that includes analytics (Pro, or a legacy Premium plan); a Starter key gets a `403`. Use the selected personal connection from `list_connections`. For Agency channels, switch to [Company analytics](#company-analytics).
 
 ### post_stats
 
-Engagement counters for published Mastodon or Bluesky posts.
+Read engagement counters for published posts on one personal channel.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `platform` | string | Yes | `mastodon` or `bluesky` |
+| `platform` | string | Yes | `instagram`, `threads`, `youtube`, `mastodon`, `bluesky` or `linkedin` |
 | `platformId` | string | Yes | Connection ID from `list_connections`, e.g. `bluesky-did:plc:abc123` or `mastodon-110300915972205108` (prefix optional) |
-| `postedIds` | string[] | Yes | 1–50 platform post IDs (`postedId` from `get_post` / `list_posts`): a Bluesky AT-URI or a Mastodon status ID |
+| `postedIds` | string[] | Yes | 1–50 native post IDs from `get_post`. For LinkedIn supply 1–10 share or ugcPost URNs. |
 
-Returns `stats` keyed by `postedId`. Each value is either the metric object — `reactions`, `comments`, `reposts`, `quotes`, `saves`, `impressions`, `reach`, `clicks` — or `null` when there is no data right now. A metric the platform does not have is `null`, never `0`: Mastodon has no `saves`, and neither platform reports `impressions`, `reach` or `clicks`. Per-connection problems appear in `issues`.
+Inspect each `results[]` entry. For LinkedIn, check its `success` before using `metrics`. For other platforms use `platform`, `platformId` and `postedId` to match results. A `null` value indicates missing data. See [Mastodon and Bluesky statistics](https://docs.publora.com/endpoints/platform-statistics) for counter examples.
 
-Only posts Publora published for you, and stored a `postedId` for, can be queried. For a thread, that is the root part only.
+For Instagram, Threads, YouTube, Mastodon and Bluesky, use posts Publora published for you with a stored `postedId`. For a thread, use the root part.
 
 **Example prompt:**
 
@@ -963,16 +965,16 @@ Only posts Publora published for you, and stored a `postedId` for, can be querie
 
 ### profile_stats
 
-Followers, following and post count of a connected Mastodon or Bluesky account.
+Read one connected personal account’s current profile counters or LinkedIn summary.
 
 **Parameters:**
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
-| `platform` | string | Yes | `mastodon` or `bluesky` |
+| `platform` | string | Yes | `instagram`, `threads`, `youtube`, `mastodon`, `bluesky` or `linkedin` |
 | `platformId` | string | Yes | Connection ID from `list_connections` (prefix optional) |
 
-Returns `profile` (`followers`, `following`, `posts`), plus `cached` and `fetchedAt`.
+For LinkedIn, check `partialData` and `errors` before using summary totals. Other channels return `profile`, `cached` and `fetchedAt`. Some counters can be unavailable, including hidden YouTube subscriber counts.
 
 **Example prompt:**
 
@@ -1295,7 +1297,7 @@ async def lookup_person():
 - Paste `person.mention` into LinkedIn post text exactly as returned. It is not for comments or other platforms. `mention` is `null` when the person cannot be mentioned; never build a token yourself.
 - A cached answer (one hour) is free. A profile LinkedIn did not find (`LINKEDIN_PERSON_NOT_FOUND`) still spends a lookup, so do not repeat it. The tool is annotated as not idempotent for this reason.
 - `PAID_PLAN_REQUIRED`, `NO_PAGE_AVAILABLE`, `NOT_PAGE_ADMIN`, `PAGE_RECONNECT_REQUIRED` and `CHANNEL_RECONNECT_REQUIRED` need an action from the user. On `LINKEDIN_RATE_LIMITED`, wait for the `retryAfter` seconds in the error body.
-- Agency Workspaces use [`company_linkedin_person_lookup`](#company-tools-53) with a `connectionId` from `company_list_channels`; it has no Publora daily allowance.
+- Agency Workspaces use [`company_linkedin_person_lookup`](#company-tools) with a `connectionId` from `company_list_channels`; it has no Publora daily allowance.
 
 ---
 
@@ -1359,9 +1361,11 @@ async def lookup_company():
 
 ---
 
-## Company Tools (53)
+<a id="company-tools-53"></a>
 
-The general server offers Company operations alongside personal tools. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
+## Company Tools
+
+The general server offers 55 Company operations alongside personal tools. Each operation has its own description, input schema and effect annotations. Access follows the caller's Company account type, role and current capabilities; client Workspace publishing requires Agency access. Personal tools never access Company content. Start with `company_list_contexts`, then `company_get_workspace_context` for the selected Workspace. Copy returned Account, Workspace and channel IDs exactly.
 
 Arguments are top-level: there is no `command` wrapper or `action` selector. For example, call `company_list_channels` with `{"workspaceId":"<returned Workspace ID>"}`. For a zero-argument operation, send `arguments: {}`. The [public server card](https://mcp.publora.com/.well-known/mcp/server-card.json) contains the deployed input schemas; authenticated `tools/list` is authoritative for your connection.
 
@@ -1384,6 +1388,8 @@ Arguments are top-level: there is no `command` wrapper or `action` selector. For
 | `company_offboard_member` | Remove a member's Company access using their current membership version |
 | `company_transfer_ownership` | Transfer Account ownership to an eligible existing member |
 | `company_list_channels` | List one Workspace's connected channels as data.items, possibly empty |
+| `company_post_stats` | Read published post metrics for one Workspace channel using native post IDs |
+| `company_profile_stats` | Read profile counters for all six platforms and period metrics for Instagram, YouTube, Threads or LinkedIn |
 | `company_get_connection_link` | Read the Workspace's existing private client connection link |
 | `company_get_tiktok_creator_info` | Read current TikTok creator options for a Workspace connection before selecting privacy and interaction settings |
 | `company_list_linkedin_page_posts` | List published posts authored by a connected LinkedIn Company Page in ONE Workspace (read-only) |
@@ -1423,6 +1429,19 @@ Arguments are top-level: there is no `command` wrapper or `action` selector. For
 
 For a first post, save a draft with `company_create_post`, get approval of the content, agree the date/time and timezone, then call `company_schedule_post` on that saved draft and verify with `company_get_post`. Fulfil any required client review before scheduling. Mutations that accept `idempotencyKey` need a new stable key for each intended change; retry an uncertain request with the identical body and key.
 
+### Company analytics
+
+Both tools require `canViewAnalytics` and take `workspaceId`, `connectionId` and `platform`. Use the `id` and `platform` from `company_list_channels`. Supported platforms are `instagram`, `youtube`, `threads`, `mastodon`, `bluesky` and `linkedin`.
+
+- `company_post_stats` also requires `postedIds` from `company_get_post`. Send 1–50 native IDs for one channel, or 1–10 LinkedIn share or ugcPost URNs for posts the channel published in this Workspace. Check `data.results[]` for LinkedIn and `results[]` for the other five platforms. In Company MCP and the Workspace UI, an unknown or foreign LinkedIn URN gets `status: 404` and `code: "LINKEDIN_NOT_FOUND"` for that item. Full-access REST can also read the authorized channel's historical posts without a matching Workspace post.
+- `company_profile_stats` returns a profile snapshot or LinkedIn summary by default. Include `windowDays` for a period report on Instagram, YouTube or LinkedIn (7, 30, 90) or Threads (7, 30). LinkedIn Company Page summaries can include `data.profile.pageViews` and `data.profile.followers.demographics` when available.
+
+For LinkedIn, a partial summary returns `success: false` and `code: "LINKEDIN_PARTIAL_RESULT"` even though the API returned HTTP 200. Keep the available counters in `data.profile`. Check `data.partialData` and `data.errors` to identify missing metrics. See the [partial response example](https://docs.publora.com/endpoints/agency-analytics#linkedin).
+
+LinkedIn Company Page activity has a reporting delay. The requested range ends at midnight UTC today, but the latest available end is midnight UTC yesterday (exclusive). The start stays fixed. A 7-day request therefore covers 6 complete days. The response omits the effective dates. Account for the shorter period when labeling totals. Current follower counts are separate from period growth.
+
+See [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) for sample arguments and permission issues.
+
 ### Company publishing settings and thumbnails
 
 `company_create_post` and `company_update_post` accept settings inside `draft.platformSettings`, including Instagram Stories, Reels cover URLs/feed sharing, Threads reply controls, LinkedIn reposts, TikTok disclosure/automatic photo music, YouTube tags/playlist/trusted custom thumbnails and the `aiGenerated` disclosure for Instagram, TikTok, YouTube and X. Call `company_get_platforms` to verify availability. See the [Company platform settings guide](../guides/agency-platform-settings.md) for exact draft shapes, validation and approval behavior.
@@ -1431,7 +1450,9 @@ For TikTok photo Direct Post, `draft.platformSettings.tiktok.autoAddMusic` accep
 an optional boolean with the same automatic selection and no track preview as
 personal tools. Changing it invalidates an existing client approval; save the
 changed draft and request a new approval before scheduling when review is
-required. Company updates replace the complete settings map.
+required.
+
+Company updates replace the settings map, with one exception for [Instagram Trial Reels](https://docs.publora.com/guides/agency-platform-settings#instagram-trial-reels). While Instagram stays selected, omitting `draft.platformSettings.instagram.trialGraduationStrategy` preserves it. Choose `MANUAL` or `SS_PERFORMANCE` for a single Reel video. Send `null` or `""` to turn trial mode off.
 
 `draft.platformSettings.<platform>.aiGenerated` (Instagram, TikTok, YouTube and X) is a
 strict boolean, default `false`, that self-discloses realistic AI-generated or AI-altered
