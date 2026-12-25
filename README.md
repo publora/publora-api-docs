@@ -188,6 +188,7 @@ All plans include full API access. Machine-readable pricing: [publora.com/pricin
 - [Instagram MCP](https://docs.publora.com/mcp/instagram) — plan a carousel, schedule a Reel or check post insights
 - [TikTok MCP](https://docs.publora.com/mcp/tiktok) — prepare a video or photo post and choose its audience
 - [MCP Server](https://docs.publora.com/guides/mcp-server) — Claude, Cursor and other MCP clients. In Claude, install from the [connectors directory](https://claude.ai/directory/publora)
+- [Private product feedback](https://docs.publora.com/mcp/tools-reference#submit_feedback) — send an approved opinion about Publora from a live MCP chat
 - [Cursor AI Guide](https://docs.publora.com/guides/cursor-ai) — AI-assisted development with Publora
 - [Official agent skills](https://github.com/publora/skills) — nine `SKILL.md` files for Claude Code, Codex, Cursor and OpenClaw (`npx skills add publora/skills`)
 

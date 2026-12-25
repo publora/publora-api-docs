@@ -6,6 +6,22 @@ Common issues and solutions for Publora MCP Server.
 
 Use the general server and refresh the tool list. Check `canViewAnalytics` in the selected Workspace. For `company_post_stats` and `company_profile_stats`, pass the channel's `id` as `connectionId` and copy its `platform` from `company_list_channels`. For consent issues, see [Permissions and retries](https://docs.publora.com/endpoints/agency-analytics#permissions-and-retries).
 
+## Private feedback issues
+
+| What happened | What to do |
+| --- | --- |
+| `submit_feedback` is missing | Refresh the tool list on the general server (`/` or `/mcp`). Sign in again with writable Publora OAuth or use a writable API key. The read-only connector and single-network profiles omit this tool. |
+| Feedback was rejected as invalid | Check the [five required fields](https://docs.publora.com/mcp/tools-reference#submit_feedback). If the message contains a link, email address, credential or other private detail, ask the user for shareable wording. Preview it and wait for a separate approval. |
+| The key is already used | Stop and check the approved submission. Never switch to a new key to retry. |
+| The account reached the feedback limit | Wait until the rolling 24-hour window has room. Each signed-in actor can send three distinct submissions during that window. |
+| “Feedback submission is temporarily unavailable. The request stopped before sending.” | Tell the user that this attempt stopped before any feedback was sent. Wait for an explicit request before considering a retry. |
+| The reply was interrupted or delivery is unknown | Tell the user that the feedback may have been received. Show the receipt if one is returned. |
+| Feedback was erased | Stop. Never use a new key to retry erased feedback or a submission outside the first 24 hours. |
+
+For either outcome, retry only at the user's request within 24 hours of the original attempt, with the identical approved arguments and key, for the same verified account, and only if the feedback has not been erased. Stop if the account, timing or erasure status is uncertain. Never retry automatically or use a new key to retry.
+
+Declining a preview ends that feedback attempt. For help with a specific issue, email support@publora.com. To request deletion of feedback that was already sent, email privacy@publora.com with the receipt so the team can verify the account.
+
 ## Connection Issues
 
 ### "API key required" Error

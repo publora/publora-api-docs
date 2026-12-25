@@ -2,6 +2,14 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
+## Unreleased
+
+### Private product feedback from MCP
+
+Documentation preview revised December 25, 2026. The workflow is available when a writable connection to the general server lists [`submit_feedback`](https://docs.publora.com/mcp/tools-reference#submit_feedback). That brings the general catalog to 78 tools (22 personal, 55 Company and one feedback tool).
+
+Send an exact, separately approved product opinion from a live chat to the Publora team. Private feedback is linked to the signed-in account and expires after 90 days. If delivery is uncertain, retry only upon the user’s request within 24 hours of the original attempt and follow the [retry requirements](https://docs.publora.com/mcp/tools-reference#submit_feedback). Refresh the tool list if needed and update interactive assistants to [show a preview and wait for separate approval](https://docs.publora.com/mcp/examples#send-private-product-feedback) before using the tool.
+
 ## 2026-12-25
 
 ### Connection links can be revoked after Agency access ends

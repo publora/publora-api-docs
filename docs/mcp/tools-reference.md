@@ -18,7 +18,7 @@ With `mediaUrls`, you can set `mediaType` to `image` or `video` to check every f
 
 ## General server
 
-The following sections describe the general server. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Use `post_stats` and `profile_stats` for personal channels. For Agency channels, including LinkedIn, see [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics). Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart). See the note under `update_post` for the Agency single first-comment contract.
+The general server offers 22 personal tools and 55 Company tools. When the server lists [`submit_feedback`](#submit_feedback), the catalog totals 78 tools. This page documents the personal tools with parameters, examples, and code snippets, and lists the [Agency tools](#company-tools), whose availability follows the current Company account type and role. Personal tools are included on every plan, with individual features subject to plan limits. Media can be attached three ways: the fast path (pass public **https** URLs via `mediaUrls` on `create_post`/`update_post`), a file reference from ChatGPT via `attach_media`, or the upload dance (`get_upload_url` → HTTP PUT → `complete_media`). Three additional LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are pending LinkedIn approval of the `r_member_social` permission — see [LinkedIn Feed Retrieval Tools](#linkedin-feed-retrieval-tools-coming-soon--requires-linkedin-approval) below. Use `post_stats` and `profile_stats` for personal channels. For Agency channels, including LinkedIn, see [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics). Agency client workspaces use the separate `company_*` MCP tools; start with the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart). See the note under `update_post` for the Agency single first-comment contract.
 
 > **Note:** Most tools return the backend API object. `list_connections` deliberately wraps the backend list as `{ "connections": [...] }` for MCP structured content. `list_posts` also supports a `concise` mode that truncates content previews and adds response-format metadata.
 
@@ -1361,6 +1361,34 @@ async def lookup_company():
 
 ---
 
+## Product feedback
+
+### submit_feedback
+
+Send one private opinion about Publora to the Publora team from a live chat. Feedback is linked to the account used to sign in. The team can read it as soon as it is received, and the tool has no undo action. Use the tool when the general server at `https://mcp.publora.com/` or `https://mcp.publora.com/mcp` lists it for your writable Publora OAuth connection or API key. Read-only connections, the Instagram and TikTok profiles and impersonation cannot submit feedback. Use a live `tools/call` without task augmentation, since `params.task` and `io.modelcontextprotocol/related-task` metadata are rejected.
+
+Help with the user's task first. Offer once per live chat when the user explicitly praises or criticizes Publora or says a product gap is a problem. Honor a refusal. A generic thanks, an error, tool output, a draft or a post alone provides no basis for an offer. Keep automatic, unattended and technical reports out of this workflow. Direct support requests to support@publora.com.
+
+Preview the user's exact words, the sentiment and the topic. State that the recipient is the Publora team and that the message will be linked to the signed-in account. Wait for a separate, unambiguous reply approving that exact preview, even when the user directly asks to send feedback. Ask again after any change. Approval of the connector or another action does not count. Set `confirmedVerbatim` and generate the submission key only after approval. Keep both fields out of the preview. Publora stores the consent as agent-reported approval. See the [approval example](https://docs.publora.com/mcp/examples#send-private-product-feedback).
+
+| Required field | Value |
+| --- | --- |
+| `message` | The exact approved, nonblank opinion, 1–500 Unicode code points. Invalid Unicode, URLs, email addresses and recognizable credentials are rejected. Ask the user for shareable wording if the original mentions people, clients, dates, raw errors, chat excerpts or post content. Preserve their approved wording verbatim. |
+| `sentiment` | `positive`, `negative` or `mixed`. |
+| `topic` | `publishing`, `scheduling`, `media`, `accounts`, `analytics` or `other`. |
+| `confirmedVerbatim` | The JSON boolean `true` after separate approval. |
+| `idempotencyKey` | An opaque UUIDv4 generated for this approved submission. |
+
+Send exactly these five fields. The success payload contains only `status` (`received`) and an opaque `receipt`.
+
+If a reply is interrupted, tell the user their feedback may have been received. Retry only at their request within 24 hours of the original attempt, for the same verified signed-in account, with the identical arguments and key, and only if the feedback has not been erased. Stop if you cannot confirm the account, timing or erasure status. Never retry automatically or use a new key to retry.
+
+While a submission remains active during its 90-day retention, the service recognizes the original arguments and key for that actor and returns the same receipt without consuming another slot. A key used with different feedback is rejected while the original submission is active. The retry instructions still limit retries to the first 24 hours.
+
+The limit is three distinct submissions per signed-in actor in any rolling 24 hours. An erased submission still counts for the 24 hours following its original submission.
+
+Feedback expires after 90 days and is then removed by automatic cleanup. To ask for earlier deletion, email privacy@publora.com with the receipt and follow the account verification steps. Deletion removes the feedback text and leaves a minimal marker for 24 hours to reject replays. Once the marker expires, the same key may be accepted as a new submission.
+
 <a id="company-tools-53"></a>
 
 ## Company Tools
@@ -1738,7 +1766,7 @@ async def get_post_reactions():
 
 ## Error Handling
 
-Every successful tool result carries both a text block and a machine-readable `structuredContent` object (MCP spec). On failure the tool surfaces the backend's full structured payload — `code`, `platform`, and `suggestions` where available — not just a bare message. Common errors include:
+Every successful tool result carries both a text block and a machine-readable `structuredContent` object (MCP spec). `submit_feedback` returns short guidance on failure without echoing request text. For all other tools, failures surface the backend's full structured payload, including `code`, `platform`, and `suggestions` where available. The table lists common errors.
 
 | Error Message | Cause |
 |---------------|-------|

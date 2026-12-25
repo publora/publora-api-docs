@@ -58,6 +58,16 @@ const response = await fetch('https://api.publora.com/api/v1/platform-connection
 
 For MCP, see [client setup](https://docs.publora.com/mcp/client-setup) and the [Instagram](https://docs.publora.com/mcp/instagram) and [TikTok](https://docs.publora.com/mcp/tiktok) guides. These connections limit the tools shown while keeping normal Publora credential permissions.
 
+## Send private product feedback from MCP
+
+Use [`submit_feedback`](https://docs.publora.com/mcp/tools-reference#submit_feedback) when the general server lists it for writable OAuth or an API key. First help with the task and offer once per live chat only when the user explicitly praises or criticizes Publora, says a product gap is a problem or asks to send their own product opinion. Honor a refusal. Keep unattended workflows and diagnostic reports out of this process.
+
+Preview the user's exact wording, `sentiment` and `topic`. Tell them that the message goes to the Publora team and is linked to their signed-in account. Wait for a separate explicit approval of that preview, even if they asked you to send feedback. Preview again after any change. Ask for shareable wording when the original includes personal or client details, dates, links, credentials, raw errors, chat excerpts or post content.
+
+Only after approval, call with `message`, `sentiment`, `topic`, `confirmedVerbatim: true` and an opaque UUIDv4 `idempotencyKey`. Omit the last two fields from the preview.
+
+If a reply is interrupted, tell the user their feedback may have been received. Retry only at their request within 24 hours of the original attempt, with the identical arguments and key for the same verified signed-in account, and only if the feedback has not been erased. Stop if you cannot confirm the account, timing or erasure status, or if the user refuses. Never retry automatically or use a new key to retry. For help with a specific issue, direct the user to support@publora.com. For deletion requests, direct them to privacy@publora.com with the receipt.
+
 ## Quick Reference
 
 ### Agency analytics and Trial Reels

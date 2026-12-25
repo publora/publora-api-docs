@@ -54,7 +54,7 @@ Ask for the channel list first: Publora identifies targets by `platformId` (for 
 
 ## Next Steps
 
-- [Tools Reference](https://docs.publora.com/mcp/tools-reference) — 22 personal tools + 55 Company tools (77 total)
+- [Tools Reference](https://docs.publora.com/mcp/tools-reference) — 22 personal tools, 55 Company tools and private product feedback (78 total)
 - [Client Setup](./client-setup.md) — other MCP clients
 - [Examples](./examples.md) — more conversation examples
 - [Troubleshooting](./troubleshooting.md) — server-level issues

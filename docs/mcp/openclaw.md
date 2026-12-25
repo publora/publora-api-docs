@@ -365,6 +365,6 @@ async def safe_schedule_post(agent, content, platforms, scheduled_time):
 
 ## Next Steps
 
-- [Tools Reference](https://docs.publora.com/mcp/tools-reference) — 22 personal tools + 55 Company tools (77 total)
+- [Tools Reference](https://docs.publora.com/mcp/tools-reference) — 22 personal tools, 55 Company tools and private product feedback (78 total)
 - [Client Setup](./client-setup.md) — Other MCP clients
 - [Examples](./examples.md) — More conversation examples
