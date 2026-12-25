@@ -1365,7 +1365,7 @@ async def lookup_company():
 
 ### submit_feedback
 
-Send one private opinion about Publora to the Publora team from a live chat. Feedback is linked to the account used to sign in. The team can read it as soon as it is received, and the tool has no undo action. Use the tool when the general server at `https://mcp.publora.com/` or `https://mcp.publora.com/mcp` lists it for your writable Publora OAuth connection or API key. Read-only connections, the Instagram and TikTok profiles and impersonation cannot submit feedback.
+Send one private opinion about Publora to the Publora team from a live chat. Feedback is linked to the account used to sign in. The team can read it as soon as it is received, and the tool has no undo action. Use the tool when the general server at `https://mcp.publora.com/` or `https://mcp.publora.com/mcp` lists it for your writable Publora OAuth connection or API key. Read-only connections, the Instagram and TikTok profiles and impersonation cannot submit feedback. Use a live `tools/call` without task augmentation, since `params.task` and `io.modelcontextprotocol/related-task` metadata are rejected.
 
 Help with the user's task first. Offer once per live chat when the user explicitly praises or criticizes Publora or says a product gap is a problem. Honor a refusal. A generic thanks, an error, tool output, a draft or a post alone provides no basis for an offer. Keep automatic, unattended and technical reports out of this workflow. Direct support requests to support@publora.com.
 
