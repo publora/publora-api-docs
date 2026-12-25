@@ -9,6 +9,8 @@ surface: never retry a refused Company command through it.
 This page walks through one post end to end: context → channels → draft → media →
 client review → schedule → result and recovery.
 
+After publication, use [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) to check performance for each channel with `canViewAnalytics` access.
+
 ## Access
 
 | | REST | MCP |
@@ -24,7 +26,7 @@ client review → schedule → result and recovery.
 
 The key is the member's own Publora API key. A personal key never grants Owner
 authority. MCP clients read current tool schemas from `tools/list`; the
-[MCP tools reference](../mcp/tools-reference.md#company-tools-53) lists all
+[MCP tools reference](https://docs.publora.com/mcp/tools-reference#company-tools) lists all
 Company tools.
 
 ## 1. Pick the Agency and the client Workspace
@@ -211,4 +213,4 @@ tools.
 - [Agency LinkedIn Page reshares](agency-linkedin-reshares.md)
 - [Agency LinkedIn Page reads](agency-linkedin-page-reads.md)
 - [Agency webhooks](agency-webhooks.md)
-- [MCP tools reference](../mcp/tools-reference.md#company-tools-53)
+- [MCP tools reference](https://docs.publora.com/mcp/tools-reference#company-tools)

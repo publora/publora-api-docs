@@ -10,6 +10,8 @@ Connect your AI assistant to Publora for all your channels or choose a dedicated
 | [Instagram](https://docs.publora.com/mcp/instagram) posts, Reels, Stories and insights | `publora-instagram` | `https://mcp.publora.com/instagram` |
 | [TikTok](https://docs.publora.com/mcp/tiktok) videos and photo posts | `publora-tiktok` | `https://mcp.publora.com/tiktok` |
 
+For [Agency analytics](https://docs.publora.com/endpoints/agency-analytics), connect to the general server. Look for `company_post_stats` and `company_profile_stats` in the tool list.
+
 The Instagram and TikTok servers show tools and results for one network in your personal workspace. They use the same Publora permissions as the general server. Your credential can still access other channels through the general server or API.
 
 ## Choose your client

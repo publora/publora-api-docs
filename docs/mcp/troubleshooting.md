@@ -2,6 +2,10 @@
 
 Common issues and solutions for Publora MCP Server.
 
+## Missing Agency analytics
+
+Use the general server and refresh the tool list. Check `canViewAnalytics` in the selected Workspace. For `company_post_stats` and `company_profile_stats`, pass the channel's `id` as `connectionId` and copy its `platform` from `company_list_channels`. For consent issues, see [Permissions and retries](https://docs.publora.com/endpoints/agency-analytics#permissions-and-retries).
+
 ## Connection Issues
 
 ### "API key required" Error

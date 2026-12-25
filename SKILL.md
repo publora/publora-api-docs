@@ -60,6 +60,12 @@ For MCP, see [client setup](https://docs.publora.com/mcp/client-setup) and the [
 
 ## Quick Reference
 
+### Agency analytics and Trial Reels
+
+Use `company_post_stats` or `company_profile_stats` with the selected Workspace, channel ID and platform from `company_list_channels`. Check `canViewAnalytics`. See [Agency analytics](docs/endpoints/agency-analytics.md) for supported windows and LinkedIn routes.
+
+For Instagram Trial Reels, set `platformSettings.instagram.trialGraduationStrategy` to `MANUAL` or `SS_PERFORMANCE`. Schedule exactly one Reel video. Omission preserves trial mode while Instagram remains selected. Clear it with `null` or `""` before switching to Stories.
+
 ### Agency client posts
 
 Use Company context and exact Workspace IDs for Agency work. Start with the
@@ -72,13 +78,16 @@ Check the current formats and settings through `GET /company/platforms`.
 |----------|--------|-------------|
 | `/company/platforms` | GET | Current Company publishing formats and settings |
 | `/company/post-groups` | POST | Create an Agency draft with registered platform settings |
-| `/company/post-groups/:postGroupId` | PATCH | Update a Company draft (settings replace the map) |
+| `/company/post-groups/:postGroupId` | PATCH | Update a Company draft (preserve the saved trial mode unless explicitly cleared) |
 | `/company/post-groups/:postGroupId/media/reservations` | POST | Reserve a post attachment or auxiliary `youtube_thumbnail` |
 | `/company/post-groups/:postGroupId/media/:mediaFileId/complete` | POST | Complete the same Company upload reservation |
 | `/company/linkedin-page-posts` | POST | List a connected Company Page's posts as LinkedIn reshare sources ([guide](docs/guides/agency-linkedin-reshares.md)) |
 | `/company/linkedin-page-posts/batch` | POST | Read up to 50 Company Page posts by ID, optionally with engagement summaries ([guide](docs/guides/agency-linkedin-page-reads.md)) |
 | `/company/linkedin-page-posts/comments` | POST | List comments on one Company Page post ([guide](docs/guides/agency-linkedin-page-reads.md)) |
 | `/company/linkedin-page-posts/reactions` | POST | List reactions on one Company Page post ([guide](docs/guides/agency-linkedin-page-reads.md)) |
+| `/company/post-statistics` | POST | Read post metrics for a Workspace channel ([guide](docs/endpoints/agency-analytics.md)) |
+| `/company/profile-statistics` | POST | Read a Workspace profile snapshot ([guide](docs/endpoints/agency-analytics.md)) |
+| `/company/account-insights` | POST | Read Instagram, Threads or YouTube period metrics ([guide](docs/endpoints/agency-analytics.md)) |
 | `/company/linkedin-person-lookup` | POST | Mention token from a public LinkedIn profile link ([reference](docs/endpoints/linkedin-person-lookup.md#agency-workspaces)) |
 | `/company/post-groups/:postGroupId/approval` | POST | Request a client review round, optionally with a future `scheduledTime` |
 

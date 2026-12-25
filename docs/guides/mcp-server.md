@@ -141,7 +141,7 @@ MCP servers don't conflict -- Claude loads all servers and merges their tools. E
 
 ## Available Tools
 
-Publora exposes personal and Company tools. The tables below list the personal tools. The [53 `company_*` tools](../mcp/tools-reference.md#company-tools-53) cover Agency client work and permitted Company account administration; the [Agency quickstart](agency-quickstart.md) shows the client post flow. Access follows the current account type and role.
+Publora exposes personal and Company tools. The tables below list the personal tools. The [55 `company_*` tools](https://docs.publora.com/mcp/tools-reference#company-tools) cover Agency client work and permitted Company account administration; the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart) shows the client post flow. Access follows the current account type and role.
 
 ### Posts
 
@@ -170,12 +170,14 @@ Publora exposes personal and Company tools. The tables below list the personal t
 | `account_context` | Your plan, available features, publishing quotas and schedule horizon — check before a batch of posts or after a quota error |
 | `list_connections` | List all connected social media accounts |
 
-### Statistics (Mastodon and Bluesky)
+<a id="statistics-mastodon-and-bluesky"></a>
+
+### Personal statistics
 
 | Tool | Description |
 |------|-------------|
-| `post_stats` | Engagement counters for published Mastodon or Bluesky posts |
-| `profile_stats` | Followers, following and post count of a connected Mastodon or Bluesky account |
+| `post_stats` | Published post counters for Instagram, Threads, YouTube, Mastodon, Bluesky or LinkedIn |
+| `profile_stats` | Current profile counters or a LinkedIn summary for one connected account |
 
 ### LinkedIn Engagement
 
@@ -190,13 +192,13 @@ Publora exposes personal and Company tools. The tables below list the personal t
 | `linkedin_company_lookup` | Turn a LinkedIn company page link into an organization mention token |
 | `linkedin_person_lookup` | Turn a public LinkedIn profile link into a mention token through your own LinkedIn Page (paid plans and trials, 20 per day) |
 
-> The two statistics tools need a plan with analytics (Pro, or a legacy Premium plan). LinkedIn **analytics/followers/profile-summary** endpoints are **not** MCP tools — use the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml). LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are implemented but disabled pending LinkedIn's `r_member_social` approval.
+> The two statistics tools need a plan with analytics (Pro, or a legacy Premium plan). The general server uses `post_stats` and `profile_stats` for personal LinkedIn metrics. Use [REST](https://docs.publora.com/openapi.yaml) for dedicated LinkedIn account and follower endpoints. LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are implemented but disabled pending LinkedIn's `r_member_social` approval.
 
 ---
 
 ## Example Conversations
 
-> **Note:** Analytics examples below illustrate REST-API capabilities. Over MCP, statistics reads cover only Mastodon and Bluesky (`post_stats`, `profile_stats`); LinkedIn metrics come from the [REST OpenAPI reference](https://docs.publora.com/openapi.yaml).
+> **Note:** Analytics examples below illustrate REST-API capabilities. For [Agency metrics](https://docs.publora.com/endpoints/agency-analytics), use `company_post_stats` or `company_profile_stats` on the general server. Both support LinkedIn.
 
 ### Schedule a Post
 

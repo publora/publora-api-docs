@@ -2,7 +2,7 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
-## Unreleased
+## 2026-12-25
 
 ### Connection links can be revoked after Agency access ends
 
@@ -10,6 +10,14 @@ This page records externally relevant REST and MCP contract changes. Dates are d
 - **Tag:** Behaviour change.
 - **Change:** An Agency whose billing `status` is `payment_required` can now revoke a Workspace connection link. The call used to return `402 COMPANY_BILLING_REQUIRED`. Generating or rotating a link still returns it.
 - **Migration action:** None.
+
+## 2026-12-24
+
+### Agency analytics and Instagram Trial Reels
+
+- Read [Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) through `POST /company/post-statistics`, `POST /company/profile-statistics` and `POST /company/account-insights`. LinkedIn keeps its dedicated routes.
+- Refresh the MCP tool list for `company_post_stats` and `company_profile_stats`. The general server lists 77 tools (22 personal and 55 Company). The read-only Copilot catalog includes 28 tools.
+- Set `platformSettings.instagram.trialGraduationStrategy` for [Agency Trial Reels](https://docs.publora.com/guides/agency-platform-settings#instagram-trial-reels). Clear the field explicitly to disable a saved trial while keeping Instagram selected.
 
 ## 2026-12-23
 
@@ -216,7 +224,7 @@ Direct Post continues to use `video.publish`.
 - **Affected surface:** the 13 Company MCP dispatchers are replaced by 48 independently exposed operations (20 personal / 68 total tools).
 - **Tag:** Breaking MCP names and argument envelopes; personal contracts, Company REST endpoints and OAuth are unchanged.
 - **Change:** Each operation has a specific schema, description and effect annotations. Arguments move out of `command`; choose the operation by its tool name instead of `action`.
-- **Migration action:** Refresh the client's tool catalogue. Follow the [Company tool reference](mcp/tools-reference.md#company-tools-53); do not send the old wrappers.
+- **Migration action:** Refresh the client's tool catalogue. Follow the [Company tool reference](https://docs.publora.com/mcp/tools-reference#company-tools); do not send the old wrappers.
 
 ## 2026-10-22
 

@@ -1,5 +1,7 @@
 # Mastodon API - Post to Fediverse via REST API
 
+> [Agency Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) covers post and profile metrics for client channels. Use the status ID as a string.
+
 Post to Mastodon and the Fediverse programmatically using the Publora REST API. A simpler alternative to the official Mastodon API, Megalodon, or direct ActivityPub integration.
 
 ## Mastodon API Overview

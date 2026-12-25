@@ -1,5 +1,7 @@
 # YouTube API - Upload Video via REST API
 
+> [Agency Workspace analytics](https://docs.publora.com/endpoints/agency-analytics) covers post and profile metrics for client channels. Channel reports support 7, 30 or 90 days.
+
 > **Agency client posts:** use the separate [Company platform settings](../guides/agency-platform-settings.md) contract. The personal API examples below keep their existing shapes and upload workflows.
 
 Upload videos to YouTube programmatically using the Publora REST API. A simpler alternative to the official YouTube Data API, YouTube API client libraries, or Google APIs.
