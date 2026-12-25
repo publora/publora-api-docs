@@ -1379,11 +1379,15 @@ Preview the user's exact words, the sentiment and the topic. State that the reci
 | `confirmedVerbatim` | The JSON boolean `true` after separate approval. |
 | `idempotencyKey` | An opaque UUIDv4 generated for this approved submission. |
 
-Send exactly these five fields. The success payload contains only `status` (`received`) and an opaque `receipt`. Retry only if the user asks. Use the identical arguments and key for the same verified signed-in account within 90 days of the original attempt and before erasure. Stop if the account cannot be confirmed, the feedback was erased or the retention period has elapsed. Never switch keys to retry. An accepted retry returns the original receipt and consumes no additional slot. Reusing a key with different feedback is rejected.
+Send exactly these five fields. The success payload contains only `status` (`received`) and an opaque `receipt`.
+
+If a reply is interrupted, tell the user their feedback may have been received. Retry only at their request within 24 hours of the original attempt, for the same verified signed-in account, with the identical arguments and key, and only if the feedback has not been erased. Stop if you cannot confirm the account, timing or erasure status. Never retry automatically or use a new key to retry.
+
+While a submission remains active during its 90-day retention, the service recognizes the original arguments and key for that actor and returns the same receipt without consuming another slot. A key used with different feedback is rejected while the original submission is active. The retry instructions still limit retries to the first 24 hours.
 
 The limit is three distinct submissions per signed-in actor in any rolling 24 hours. An erased submission still counts for the 24 hours following its original submission.
 
-Feedback expires after 90 days and is then removed by automatic cleanup. To ask for earlier deletion, email privacy@publora.com with the receipt and follow the account verification steps. Deletion removes the feedback text and leaves a minimal marker for 24 hours to reject replays.
+Feedback expires after 90 days and is then removed by automatic cleanup. To ask for earlier deletion, email privacy@publora.com with the receipt and follow the account verification steps. Deletion removes the feedback text and leaves a minimal marker for 24 hours to reject replays. Once the marker expires, the same key may be accepted as a new submission.
 
 <a id="company-tools-53"></a>
 

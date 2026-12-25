@@ -14,8 +14,8 @@ Use the general server and refresh the tool list. Check `canViewAnalytics` in th
 | Feedback was rejected as invalid | Check the [five required fields](https://docs.publora.com/mcp/tools-reference#submit_feedback). If the message contains a link, email address, credential or other private detail, ask the user for shareable wording. Preview it and wait for a separate approval. |
 | The key is already used | Stop and check the approved submission. Never switch to a new key to retry. |
 | The account reached the feedback limit | Wait until the rolling 24-hour window has room. Each signed-in actor can send three distinct submissions during that window. |
-| The reply was lost or feedback is temporarily unavailable | Retry only at the user’s request with the identical arguments and key for the same verified account, within 90 days of the original attempt and before erasure. Stop if the account cannot be confirmed, feedback was erased or the retention period has elapsed. Show the receipt if returned. |
-| Feedback was erased | Stop. Never use a new key to retry an erased or expired submission. |
+| The reply was lost or feedback is temporarily unavailable | Tell the user the feedback may have been received. Retry only at their request within 24 hours of the original attempt, with the identical arguments and key, for the same verified account, and only if the feedback has not been erased. Stop if the account, timing or erasure status is uncertain. Never retry automatically or use a new key. Show the receipt if returned. |
+| Feedback was erased | Stop. Never use a new key to retry erased feedback or a submission outside the first 24 hours. |
 
 Declining a preview ends that feedback attempt. For help with a specific issue, email support@publora.com. To request deletion of feedback that was already sent, email privacy@publora.com with the receipt so the team can verify the account.
 

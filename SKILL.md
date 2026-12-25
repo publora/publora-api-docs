@@ -66,7 +66,7 @@ Preview the user's exact wording, `sentiment` and `topic`. Tell them that the me
 
 Only after approval, call with `message`, `sentiment`, `topic`, `confirmedVerbatim: true` and an opaque UUIDv4 `idempotencyKey`. Omit the last two fields from the preview.
 
-Retry only at the user's request. Use the identical arguments and key for the same verified signed-in account within 90 days of the original attempt and before erasure. Stop if the account cannot be confirmed, the user refuses, the feedback was erased or the retention period has elapsed. Never switch keys to retry. For help with a specific issue, direct the user to support@publora.com. For deletion requests, direct them to privacy@publora.com with the receipt.
+If a reply is interrupted, tell the user their feedback may have been received. Retry only at their request within 24 hours of the original attempt, with the identical arguments and key for the same verified signed-in account, and only if the feedback has not been erased. Stop if you cannot confirm the account, timing or erasure status, or if the user refuses. Never retry automatically or use a new key to retry. For help with a specific issue, direct the user to support@publora.com. For deletion requests, direct them to privacy@publora.com with the receipt.
 
 ## Quick Reference
 
