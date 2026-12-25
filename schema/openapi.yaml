@@ -1149,8 +1149,9 @@ components:
     CompanyAccountBilling:
       type: object
       description: >-
-        Agency billing state. With `payment_required`, Company mutations except unscheduling return
-        402 COMPANY_BILLING_REQUIRED.
+        Agency billing state. With `payment_required`, most Company mutations return 402
+        COMPANY_BILLING_REQUIRED. Unscheduling a post, disconnecting a channel and revoking a
+        connection link still work.
       required:
         - status
         - trialStartedAt

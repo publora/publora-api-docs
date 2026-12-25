@@ -2,7 +2,16 @@
 
 This page records externally relevant REST and MCP contract changes. Dates are deployment or documentation publication dates, not announcement estimates.
 
-## Unreleased
+## 2026-12-25
+
+### Connection links can be revoked after Agency access ends
+
+- **Affected surface:** MCP tool `company_revoke_connection_link`.
+- **Tag:** Behaviour change.
+- **Change:** An Agency whose billing `status` is `payment_required` can now revoke a Workspace connection link. The call used to return `402 COMPANY_BILLING_REQUIRED`. Generating or rotating a link still returns it.
+- **Migration action:** None.
+
+## 2026-12-24
 
 ### Agency analytics and Instagram Trial Reels
 
