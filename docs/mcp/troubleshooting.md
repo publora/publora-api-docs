@@ -6,6 +6,19 @@ Common issues and solutions for Publora MCP Server.
 
 Use the general server and refresh the tool list. Check `canViewAnalytics` in the selected Workspace. For `company_post_stats` and `company_profile_stats`, pass the channel's `id` as `connectionId` and copy its `platform` from `company_list_channels`. For consent issues, see [Permissions and retries](https://docs.publora.com/endpoints/agency-analytics#permissions-and-retries).
 
+## Private feedback issues
+
+| What happened | What to do |
+| --- | --- |
+| `submit_feedback` is missing | Refresh the tool list on the general server (`/` or `/mcp`). Sign in again with writable Publora OAuth or use a writable API key. The read-only connector and single-network profiles omit this tool. |
+| Feedback was rejected as invalid | Check the [five required fields](https://docs.publora.com/mcp/tools-reference#submit_feedback). If the message contains a link, email address, credential or other private detail, ask the user for shareable wording. Preview it and wait for a separate approval. |
+| The key is already used | Stop and check the approved submission. Never switch to a new key to retry. |
+| The account reached the feedback limit | Wait until the rolling 24-hour window has room. Each signed-in actor can send three distinct submissions during that window. |
+| The reply was lost or feedback is temporarily unavailable | Retry only at the user’s request with the identical arguments and key for the same verified account, within 90 days of the original attempt and before erasure. Stop if the account cannot be confirmed, feedback was erased or the retention period has elapsed. Show the receipt if returned. |
+| Feedback was erased | Stop. Never use a new key to retry an erased or expired submission. |
+
+Declining a preview ends that feedback attempt. For help with a specific issue, email support@publora.com. To request deletion of feedback that was already sent, email privacy@publora.com with the receipt so the team can verify the account.
+
 ## Connection Issues
 
 ### "API key required" Error

@@ -141,7 +141,7 @@ MCP servers don't conflict -- Claude loads all servers and merges their tools. E
 
 ## Available Tools
 
-Publora exposes personal and Company tools. The tables below list the personal tools. The [55 `company_*` tools](https://docs.publora.com/mcp/tools-reference#company-tools) cover Agency client work and permitted Company account administration; the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart) shows the client post flow. Access follows the current account type and role.
+The general server offers 22 personal tools and 55 Company tools. When the server lists `submit_feedback`, the catalog totals 78 tools. The tables below list the personal tools. The [55 `company_*` tools](https://docs.publora.com/mcp/tools-reference#company-tools) cover Agency client work and permitted Company account administration; the [Agency quickstart](https://docs.publora.com/guides/agency-quickstart) shows the client post flow. Access follows the current account type and role.
 
 ### Posts
 
@@ -195,6 +195,14 @@ Publora exposes personal and Company tools. The tables below list the personal t
 > The two statistics tools need a plan with analytics (Pro, or a legacy Premium plan). The general server uses `post_stats` and `profile_stats` for personal LinkedIn metrics. Use [REST](https://docs.publora.com/openapi.yaml) for dedicated LinkedIn account and follower endpoints. LinkedIn feed-retrieval tools (`linkedin_posts`, `linkedin_post_comments`, `linkedin_post_reactions`) are implemented but disabled pending LinkedIn's `r_member_social` approval.
 
 ---
+
+## Send private product feedback
+
+When your general server connection lists `submit_feedback`, you can ask in a live chat to send your opinion about Publora to the Publora team. Connect with writable Publora OAuth or a writable Publora API key. The message is private and linked to the account you used to sign in. If you need to sign in, use [Publora](https://app.publora.com).
+
+The assistant shows the exact message, sentiment and topic before sending. Approve that preview in a separate reply, ask for a change or decline. An assistant may offer this once per chat after helping with your task if you explicitly praise or criticize Publora or identify a product gap as a problem. Automated reports and background submissions are outside this flow. For help with a specific issue, use support@publora.com.
+
+See the [approval example](https://docs.publora.com/mcp/examples#send-private-product-feedback) and [feedback tool reference](https://docs.publora.com/mcp/tools-reference#submit_feedback) for the fields, privacy and deletion process.
 
 ## Example Conversations
 

@@ -25,6 +25,45 @@ Choose the exact Workspace with `company_list_contexts` and copy the YouTube cha
 
 ---
 
+## Send private product feedback
+
+> **You:** Scheduling saved me time. Please send that to Publora.
+>
+> **Assistant:** I can send this private feedback to the Publora team, linked to your signed-in Publora account.
+>
+> - **Message:** “Scheduling saved me time.”
+> - **Sentiment:** positive
+> - **Topic:** scheduling
+>
+> Do you approve sending this exact feedback?
+>
+> **You:** Yes, send that exact feedback.
+
+After that approval, the assistant calls [`submit_feedback`](https://docs.publora.com/mcp/tools-reference#submit_feedback) with the following arguments and a newly generated key. This example uses a sample UUIDv4.
+
+```json
+{
+  "message": "Scheduling saved me time.",
+  "sentiment": "positive",
+  "topic": "scheduling",
+  "confirmedVerbatim": true,
+  "idempotencyKey": "1de06d6f-7ffa-4d3a-b259-534d14373d07"
+}
+```
+
+The successful payload contains a status and receipt.
+
+```json
+{
+  "status": "received",
+  "receipt": "8846fd7d-2aad-484a-94fa-d9c18ca851db"
+}
+```
+
+> **Assistant:** The Publora team received your feedback. Your receipt is `8846fd7d-2aad-484a-94fa-d9c18ca851db`.
+
+If the user declines, stop without calling the tool. If they change the wording, sentiment or topic, preview the revised version and wait for approval again.
+
 ## Scheduling Posts
 
 ### Schedule a Single Post
