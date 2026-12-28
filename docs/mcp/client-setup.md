@@ -19,7 +19,7 @@ The Instagram and TikTok servers show tools and results for one network in your 
 For Instagram or TikTok, add a **custom** connection. Use the name and entire URL from [your row](#choose-a-server) in place of the general server name and URL in the setup examples. Keep existing entries if you add another server. Each connection may ask you to sign in separately.
 
 - [Claude on web or desktop](#adding-it-by-url-instead) · [Claude Code](#claude-code-cli)
-- [ChatGPT](#chatgpt) · [Grok Bot](https://docs.publora.com/mcp/grok-bot#connect)
+- [ChatGPT](#chatgpt) · [Gemini](https://docs.publora.com/mcp/gemini#connect) · [Grok Bot](https://docs.publora.com/mcp/grok-bot#connect)
 - [Cursor](#cursor) · [VS Code](#vs-code) · [Other MCP clients](#other-remote-clients)
 
 After signing in, ask the assistant to list the accounts on the connection you just added. Try the preview in the [Instagram guide](https://docs.publora.com/mcp/instagram#try-a-preview) or [TikTok guide](https://docs.publora.com/mcp/tiktok#try-a-preview). The publishing examples further down this page use the general server.
